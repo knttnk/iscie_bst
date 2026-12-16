@@ -62,15 +62,6 @@ arXiv のサイトや Google Scholar などで取得した bib をそのまま�
 ```
 → 山田: 発明の名称; 特許第1234567号 (2001)
 
-# Test
-`iscie.bst` を変更したときは，つぎのコマンドで，エラーが出ないことと，書式が変わっていないことを確認できます．Python と TeX Live（2021以降）が必要です．GitHub に push したときにも自動で実行されます．
-
-```sh
-python test/run_tests.py
-```
-
-書式を意図して変更した場合は，`python test/run_tests.py --update` で `test/cases/format.txt` を作り直し，差分を確認してください．
-
 # Trouble shooting
 ### 日本語論文で，著者の名字が表示されない．
 Set upの2をご覧ください．
