@@ -49,38 +49,16 @@ ENTRY
   % た値を持つ変数のこと．
 
   %% これは entry 別の整数型変数 (整数型エントリ変数)
-  { is.kanji.entry order.cited is.kanji.entry.author }
+  { is.kanji.entry order.cited }
 
   %% これは entry 別の文字列型変数 (文字列型エントリ変数)
   { label cyear flabel alabel extra.label sort.label sort.label.abb
-    extra.label.bysame sort.name }
+    sort.name }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%
 %%    カスタマイズのための関数
 %%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-% \bysame を使うか否か。使わないなら 0、使うなら 0 以外を指定 (bst ファイ
-% ルでは整数を表すとき数字に # を付ける)。
-% \bysame とは、参考文献部分同じ著者名が連続するときに --- で省略するもの。
-%
-FUNCTION {bst.use.bysame}
-{ #0 }    % Not use \bysame
-% { #1 }      % -> Use \bysame (default)
-% { #2 }    % -> Use \bysame of alternative style.
-
-% \bysame の定義。\bysame を使ったときの横棒の形式を変えるには以下の定義を修正
-% する。
-%
-FUNCTION {bst.bysame.definition}
-{ "\hskip.3em \leavevmode\rule[.5ex]{2.5em}{.3pt}\hskip0.5em" } 
-
-% 日本語文献用の \bysame （\bysamejp）の定義
-% とりあえず英語文献用と同じ定義にしておく。
-FUNCTION {bst.bysame.definition.jp}
-{ "\hskip.2em \leavevmode\rule[.7ex]{2.5em}{.3pt}\hskip0.3em" } 
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % Economics の reference では, first author 名は「姓, 名」の順番で表記し、
@@ -216,26 +194,6 @@ FUNCTION {bst.pbibtex.version}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% 日本語文献の数字を漢数字にする．
-%
-% 縦書き用です．
-%
-% 0 以外なら漢数字に変換。
-FUNCTION {bst.kansuji.jp}
-{ #0 }      % 変換しない。(default)
-% { #1 }    % 漢数字に変換する。
-
-% bst.kansuji.jp が非ゼロのときに，pages でのページ数とページ数を結ぶ線の定義
-% を指定する．pages = 100-200 と指定しているときに，"-" に置き換わる線の定義．
-%
-% 縦書きの表示を指定しているときでも - は横棒のまま表示されます．これを縦棒に
-% 表示するための指定です．
-% 
-FUNCTION {bst.tatebo.definition}
-{ "\hskip.1em \leavevmode\rule[0ex]{1em}{.3pt}\hskip0.1em" }    % (default)
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
 % year の表示位置を変更。
 %
 % この関数でyearが表示される位置を変更できます。
@@ -278,8 +236,7 @@ FUNCTION {bst.sort.year}
 
 % 引用順で参考文献を並べる設定．
 %
-% 0 以外を指定すると引用をしたそのままの順で reference に文献を並べる．\bysame 
-% と一緒に利用すると表示がおかしくなるケースあり．
+% 0 以外を指定すると引用をしたそのままの順で reference に文献を並べる．
 %
 FUNCTION {bst.no.sort}
 % { #0 }    % 文献の順番を普通にソートする．
@@ -1247,9 +1204,8 @@ FUNCTION {bst.th}
 %% 文字列型大域変数
 STRINGS { s t ss tt sss }
 STRINGS { year.num }
-STRINGS { num.kanji }
 STRINGS { preone preten }
-STRINGS { last.sort.label next.extra this.author prev.author prev.author.iscie }
+STRINGS { last.sort.label next.extra }
 STRINGS { hang }
 STRINGS { item.type }
 STRINGS { tempa tempb tempc }
@@ -1257,14 +1213,12 @@ STRINGS { templang }
 
 %% 整数型大域変数
 INTEGERS { nameptr namesleft numnames  alphabet.in.author name.num numtrunc }
-INTEGERS { bysame.check }
 INTEGERS { multiresult }
 INTEGERS { index }
 INTEGERS { len }
 INTEGERS { last.extra.num }
 INTEGERS { output.state before.all mid.sentence after.sentence after.block int }
 INTEGERS { last.period.comma }
-INTEGERS { len1.iscie len2.iscie i.iscie }
 
 %%% 変数の説明
 
@@ -1284,18 +1238,6 @@ INTEGERS { len1.iscie len2.iscie i.iscie }
 % author - year - title - month 等が繋った文字列が指定される)．
 
 % extra.label: 著者名が同じときに年に付けるアルファベット。
-
-% 以下は Type 1 の bysame を利用するときに使う変数。
-% 
-% this.author: 現在の author (or editor) を入れる変数
-% prev.author: 一個前の author (or editor) を入れる変数
-% extra.label.bysame:
-% これはエントリー変数。bysame を利用する文献の場合には、"bysame" を入れる。
-
-% 以下は Type 2 の bysame を利用するときに使う変数。
-% 
-% prev.author.iscie: 一個前の author (or editor) を入れる変数
-% len1.iscie len2.iscie i.iscie
 
 
 %%% 汎用の関数の定義
@@ -1619,7 +1561,7 @@ FUNCTION {field.or.null}
 }
 
 INTEGERS {l1 l2 f1 f2 kan.p}
-STRINGS {kan.fn kan.ln zzz zz}
+STRINGS {kan.fn kan.ln zzz}
 FUNCTION {check.kanji.str.sub}
 { 'zzz :=
   zzz #1 "{ll}" format.name$ 'kan.ln :=        % kan.ln    <- 1st author の Last name
@@ -1732,14 +1674,7 @@ FUNCTION {count.number.of.letters}
 
 %%% name を処理する関数
 %
-% format.names は二つの引数をとる。
-%    Name1 Name2 format.names
-%
-% Name2: これは普通の名前が入る (authorフィールドの中身など）。
-% Name1: これは普通の名前か、bysame が入る。
-%
-% bysame は使わない部分では以下のようにする。
-%    "xxx" Name2 format.names
+% format.names は authorフィールドの中身などを引数にとる。
 %
 % 変数
 % nameptr: これは著者番号（何番目の著者かを表す）
@@ -1748,13 +1683,7 @@ FUNCTION {count.number.of.letters}
 % numtrunc: これには bst.max.author.num.display の値を入れる
 % 
 FUNCTION {format.names}
-{ 'sss :=  % こちらに省略されていない名前
-  's :=    % こちらに省略された名前
-
-  s "xxx" =
-    { sss 's := }
-    'skip$
-  if$
+{ 's :=
 
   % nameptr に 1（初期値） を代入
   #1 'nameptr :=
@@ -1773,7 +1702,7 @@ FUNCTION {format.names}
 
   { 
     % Block A starts
-    sss check.kanji.str
+    s check.kanji.str
       % A-1: 日本語含むケースの処理
       { nameptr 'name.num :=        % name.num は次の行の set.alphabet.in.author で利用。
         s set.alphabet.in.author 
@@ -1878,7 +1807,7 @@ FUNCTION {format.names}
         namesleft #1 >
 
           % B-1-1: 最後の著者じゃないケース
-          { sss check.kanji.str
+          { s check.kanji.str
               { bst.and.jp  * t * }
               { ", " * t * }
             if$
@@ -1895,7 +1824,7 @@ FUNCTION {format.names}
               }
 
               % B-1-2-2: 最後の著者が others ではないケース
-              { sss check.kanji.str
+              { s check.kanji.str
                   { bst.and.jp * t * }
                   { numnames #2 =
                       % author が二人のケース
@@ -1922,9 +1851,8 @@ FUNCTION {format.names}
 
 % remove successive periods (commas) from author
 FUNCTION {remove.ss.period.auth}
-{ 's := % こちらは bysame で省略された名前
-  'tempc :=  % こちらは元の author (or editor) 名
-  s tempc format.names 'tempa :=
+{ 'tempc :=
+  tempc format.names 'tempa :=
   % For debug
   iscie.debug #0 = not % for debug
      { "tempa = \texttt{" tempa * "}\\" * write$ }
@@ -1955,115 +1883,11 @@ FUNCTION {remove.ss.period.auth}
   if$
 }
 
-FUNCTION {insert.bysame}
-{ 'zz := 
-  bst.pbibtex.version #0 =
-  bst.pbibtex.version #2 = or
-    { is.kanji.entry.author
-       { " \bysamejp{} " }
-       { " \bysame{} " }
-      if$
-    }
-    { zz check.kanji.str.sub
-       { " \bysamejp{} " }
-       { " \bysame{} " }
-      if$
-    }
-  if$
-}
-
-% <prev name list> <new name list> compare.names -> <modified name list>
-% この関数は bst.use.bysame が 2 のときのみ利用する。
-FUNCTION {compare.names.iscie}
-% <一個前の author> <現在の author> を引数にとる。
-{ 's :=
-  'tempa :=
-
-%   "author = " author * "\\" * write$ newline$ % For debug
-%   "current author = " s * "\\" * write$ newline$ % For debug
-%   "prev.author = " tempa * "\\" * write$ newline$ % For dedug
-
-  tempa num.names$ 'len1.iscie :=  % len1 = the number of previous authors
-  s num.names$ 'len2.iscie :=       % len2 = the number of current authors
-
-% len1.iscie := min(len1.iscie,len2.iscie)
-% len1 -> min{the number of previous authors, the number of current authors}
-  len1.iscie len2.iscie >
-    { len2.iscie 'len1.iscie := }
-    { }
-  if$
-
-% start with an empty string, then while the components are the same
-% add "bysame"
-  ""
-  #1 'i.iscie :=
-  % i.iscie > len1.jeon でないなら繰り返し
-  { i.iscie len1.iscie > not }
-    % current author と previous author が等しいか？
-    { tempa i.iscie "{ff }{vv }{ll}{ jj}" format.name$
-      s        i.iscie "{ff }{vv }{ll}{ jj}" format.name$ =
-    % 等しいとき
-    { #1 i.iscie <
-        { " and " * }    % bysame で省略する著者の前につく and 
-        { }
-      if$
-      s insert.bysame *
-      i.iscie #1 + 'i.iscie := }
-    % 等しくないときは len1.iscie にマイナス1を代入 → loop を抜ける。
-    { #-1 'len1.iscie := }
-      if$
-    }
-  while$
-
-  iscie.debug #0 = not % for debug
-     { "i.iscie = " i.iscie int.to.str$ * "\\" * write$ }
-     'skip$
-  if$
-  % i.iscie には「prev.author と等しい author の数 + 1」が入っている。
-
-% add the rest of the second string
-  { i.iscie len2.iscie > not }
-    { #1 i.iscie <
-    % prev.author と同じ author が一人以上いるとき
-    { " and " * }
-    { }
-      if$
-      s i.iscie "{ff }{vv }{ll}{ jj}" format.name$ *
-      i.iscie #1 + 'i.iscie :=
-    }
-  while$
-}
-
 %%% author の整形
 FUNCTION {format.authors}
 { author empty$
     { "" }
-    { bst.use.bysame #2 =
-    % 2 のタイプの bysame を利用するとき。
-    { prev.author.iscie author compare.names.iscie 's :=
-
-      iscie.debug #0 = not % for debug
-        { "prev.author.iscie = \texttt{" prev.author.iscie * "}\\" * write$
-          "\noindent s = \texttt{" s * "}\\" * write$
-        }
-        'skip$
-      if$
-
-      % prev.author.iscie に現在の author を代入しておく
-      author 'prev.author.iscie :=
-    }
-    % bysame を利用しないか、1 のタイプの bysame を利用するときは author を
-    % s に代入。
-    { author 's := }
-      if$
-      % extra.label.bysame に bysame という値が入っているか？
-      extra.label.bysame "bysame" =
-    % Yes なら bysame を挿入。
-    { author insert.bysame }
-    % No なら ? を返す。
-    { author s remove.ss.period.auth }
-      if$
-    }
+    { author remove.ss.period.auth }
   if$
 }
 
@@ -2079,71 +1903,12 @@ FUNCTION {editor.mark}
 FUNCTION {format.editors}
 { editor empty$
     { "" }
-    { bst.use.bysame #2 =
-    { prev.author.iscie editor compare.names.iscie 's :=
-      iscie.debug #0 = not
-        { "prev.author.iscie = \texttt{" prev.author.iscie * "}\\" * write$ % for debug
-          "\noindent s = \texttt{" s * "}\\" * write$ % for debug
-        }
-        'skip$
-      if$
-      editor 'prev.author.iscie :=
-    }
-    { editor 's := }
-      if$
-      % extra.label.bysame に bysame という値が入っているか？
-      extra.label.bysame "bysame" =
-    % Yes なら bysame.check に 1 を代入し、bysame を挿入
-    { #1 'bysame.check :=
-      editor insert.bysame }
-    { s editor format.names 'tempa :=
-      editor check.kanji.str
-        { bst.author.pre.jp tempa * }
-        { bst.author.pre tempa * }
-      if$
-    }
-      if$
-      % 「名前 (Eds.): 」「名前（編）：」の順に付ける．
-      editor check.kanji.str
-    { "（" * bst.editor.jp * "）" * bst.author.post.jp * }
-    { " (" * editor.mark * ")" * bst.author.post * }
-      if$
-    }
-  if$
-}
-
-%%% author の整形
-FUNCTION {format.authors.alt}
-{ author empty$
-    { "" }
-    % extra.label.bysame に bysame という値が入っているか？
-    { extra.label.bysame "bysame" =
-    % Yes なら bysame を挿入
-    { author insert.bysame }
-    { author check.kanji.str
-        { bst.author.pre.jp "xxx" author format.names * bst.author.post.jp * }
-        { bst.author.pre "xxx" author format.names * bst.author.post * }
-      if$
-    }
-      if$
-    }
-  if$
-}
-
-%%% editor の整形
-FUNCTION {format.editors.alt}
-{ editor empty$
-    { "" }
-    % extra.label.bysame に bysame という値が入っているか？
-    { extra.label.bysame "bysame" =
-    % Yes なら bysame.check に 1 を代入し、bysame を挿入
-    { #1 'bysame.check :=
-      editor insert.bysame }
+    % 「名前 (Eds.): 」「名前（編）：」の順に付ける．
     { editor check.kanji.str
-        { bst.author.pre.jp "xxx" editor format.names * }
-        { bst.author.pre "xxx" editor format.names * bst.author.post * }
-      if$
-    }
+    { bst.author.pre.jp editor format.names *
+      "（" * bst.editor.jp * "）" * bst.author.post.jp * }
+    { bst.author.pre editor format.names *
+      " (" * editor.mark * ")" * bst.author.post * }
       if$
     }
   if$
@@ -2154,9 +1919,9 @@ FUNCTION {format.editors.x}
 { editor empty$
     { "" }
     { is.kanji.entry
-    { "（" "xxx" editor format.names *
+    { "（" editor format.names *
       "（" * bst.editor.jp * "））" * }
-    { " (" "xxx" editor format.names * ", " * editor.mark * ")" * }
+    { " (" editor format.names * ", " * editor.mark * ")" * }
       if$
     }
   if$
@@ -2351,185 +2116,13 @@ FUNCTION {n.dashify}
   while$
 }
 
-%%% 与えられた数を漢数字に変換: 0->〇, 1->一, 2->二,..., 9->九 という対応関係。
-%%% さらに、"-" は縦棒に変換する。
-FUNCTION {convert.num.kanji}
-{ 's :=
-  s "1" =
-    { "一" }
-    { s "2" =
-    { "二" }
-    { s "3" =
-        { "三" }
-        { s "4" =
-        { "四" }
-        { s "5" =
-            { "五" }
-            { s "6" =
-            { "六" }
-            { s "7" =
-                { "七" }
-                { s "8" =
-                { "八" }
-                { s "9" =
-                    { "九" }
-                    { s "0" =
-                    { "〇" }
-                    { s "-" =
-                       { "\tatebo{}" }
-                       { s }
-                      if$
-                    }
-                      if$
-                    }
-                if$
-                }
-                if$
-                }
-            if$
-            }
-            if$
-            }
-        if$
-        }
-        if$
-        }
-    if$
-    }
-    if$
-    }
-  if$
-}
-
-%%% 半角の alphabet を全角の alphabet に変更する関数 (a-j までのみ)。
-FUNCTION {convert.alphabet.zenkaku}
-{ 's :=
-  s "a" =
-    { "ａ" }
-    { s "b" =
-    { "ｂ" }
-    { s "c" =
-        { "ｃ" }
-        { s "d" =
-        { "ｄ" }
-        { s "e" =
-            { "ｅ" }
-            { s "f" =
-            { "ｆ" }
-            { s "g" =
-                { "ｇ" }
-                { s "h" =
-                { "ｈ" }
-                { s "i" =
-                    { "ｉ" }
-                    { s "j" =
-                    { "ｊ" }
-                    { s }
-                    if$
-                    }
-                if$
-                }
-                if$
-                }
-            if$
-            }
-            if$
-            }
-        if$
-        }
-        if$
-        }
-    if$
-    }
-    if$
-    }
-  if$
-}
-
-%%% year を漢数字に変換
-FUNCTION{convert.year.kanji}
-{ 't :=
-  %% bst.kansuji.jp が非ゼロでかつ，t が漢字じゃないのなら，漢字に変換
-  bst.kansuji.jp #0 = not t is.kanji.str$ not and 
-     { "" 'tt :=
-       { t empty$ not }
-       { tt t #1 #1 substring$ convert.num.kanji convert.alphabet.zenkaku * 'tt :=
-     t #2 global.max$ substring$ 't := }
-       while$
-     }
-     { t 'tt := }
-  if$
- tt
-}
-
-%%% bst.kansuji.jp が非ゼロのとき、数字を漢数字に変換する関数。
-FUNCTION{convert.num}
-{ 't :=
-  bst.kansuji.jp #0 = t is.kanji.str$ or
-     { t 'tt := }
-     { "" 'tt :=
-       { t empty$ not }
-       { t #1 #1 substring$ convert.num.kanji 'ss :=
-     tt ss * 'tt :=
-     t #2 global.max$ substring$ 't :=
-     }
-       while$
-     }
-  if$
- tt
-}
-
-%% 変数定義
-STRINGS { da db dc dd }
-%% pages の "--" を "-" に変換する．
-FUNCTION {remove.duplicate.dash}
-{ 'da :=
-  "" 'db :=
-  "" 'dc :=
-  "" 'dd :=
-  { da empty$ not }
-  { da #1 #1 substring$ 'db :=
-    db "-" = dc "-" = and
-       'skip$
-       { dd db * 'dd := }
-    if$
-    db 'dc :=
-    da #2 global.max$ substring$ 'da :=
-  }
-  while$
-  dd
-}
-
-%%% bst.kansuji.jp が非ゼロのとき、pages を漢数字に変換する関数。
-FUNCTION{convert.num.pages}
-{ 't :=
-  bst.kansuji.jp #0 = t is.kanji.str$ or
-     { t 'tt := }
-     { "" 'tt :=
-       t remove.duplicate.dash 't :=
-       { t empty$ not }
-       { t #1 #1 substring$ convert.num.kanji 'ss :=
-     tt ss * 'tt :=
-     t #2 global.max$ substring$ 't :=
-     }
-       while$
-     }
-  if$
- tt
-}
-
 %%% year の処理
 FUNCTION {format.year}
 { year empty$
     { "there's no year in " cite$ * warning$
       "" }
     { is.kanji.entry
-    { bst.kansuji.jp #0 =
-       { bst.year.pre.jp year * extra.label * bst.year.post.jp * }
-       { bst.year.pre.jp year convert.year.kanji *
-         extra.label convert.alphabet.zenkaku * bst.year.post.jp * }
-      if$
-    }
+    { bst.year.pre.jp year * extra.label * bst.year.post.jp * }
     { bst.year.pre year * extra.label * bst.year.post * }
       if$
     }
@@ -2541,7 +2134,7 @@ FUNCTION {format.year}
 % { pages empty$
 %     { "" }
 %     { is.kanji.entry
-%     { bst.page.pre.jp pages convert.num.pages * bst.page.post.jp * }
+%     { bst.page.pre.jp pages * bst.page.post.jp * }
 %     { bst.pages.pre pages * bst.pages.post * }
 %       if$
 %     }
@@ -2568,14 +2161,14 @@ FUNCTION {format.bvolume}
 { volume empty$
     { "" }
     { is.kanji.entry
-    { bst.volume.pre.jp volume convert.num * bst.volume.post.jp * }
+    { bst.volume.pre.jp volume * bst.volume.post.jp * }
     { bst.volume.pre volume * bst.volume.post * }
       if$
       series empty$
     'skip$
     %% series もあるとき
     { is.kanji.entry
-       { bst.series.pre.jp * series convert.num * bst.series.post.jp * }
+       { bst.series.pre.jp * series * bst.series.post.jp * }
        { " of " * series * bst.series.post * }
       if$
     }
@@ -2589,7 +2182,7 @@ FUNCTION {output.series}
 { series empty$
     { "" }
     { is.kanji.entry
-    { bst.series.pre.jp series convert.num * bst.series.post.jp * }
+    { bst.series.pre.jp series * bst.series.post.jp * }
     { bst.series.pre series * bst.series.post * }
       if$
     }
@@ -2611,14 +2204,14 @@ FUNCTION {format.number.series}
     % number is not empty$
     { series empty$
         { is.kanji.entry
-        { bst.number.pre.jp number convert.num * bst.number.post.jp * }
+        { bst.number.pre.jp number * bst.number.post.jp * }
         { bst.number.pre number * bst.number.post * }
           if$
         }
         % series is not empty.  日本語と英語で順序逆にする。
         { is.kanji.entry
-        { bst.series.pre.jp series convert.num * bst.series.post.jp *
-          bst.number.pre.jp * number convert.num * bst.number.post.jp * }
+        { bst.series.pre.jp series * bst.series.post.jp *
+          bst.number.pre.jp * number * bst.number.post.jp * }
         { bst.series.pre series * bst.series.post *
           bst.number.pre * number * bst.number.post * }
           if$
@@ -2839,7 +2432,7 @@ FUNCTION {format.edition}
     { "" }
     { is.kanji.entry
     { edition #1 #1 substring$ is.num
-        { bst.edition.pre.jp edition extract.num convert.num * bst.edition.post.jp * }
+        { bst.edition.pre.jp edition extract.num * bst.edition.post.jp * }
         % 「改訂版」のように数字で始まらないときはそのまま表示する．
         { bst.touten.jp edition * }
       if$
@@ -2863,7 +2456,7 @@ FUNCTION {format.month}
   bst.hide.month #0 = not or
     { "" }
     { is.kanji.entry
-    { bst.month.pre.jp month convert.month convert.month.kanji convert.num * bst.month.post.jp * }
+    { bst.month.pre.jp month convert.month convert.month.kanji * bst.month.post.jp * }
     { bst.month.pre month convert.month * bst.month.post * }
       if$
     }
@@ -2907,8 +2500,8 @@ FUNCTION { multi.page.check }
 %     { "" }
 %     { is.kanji.entry
 %     { pages multi.page.check
-%       { bst.page.pre.jp pages n.dashify convert.num.pages * bst.page.post.jp * }
-%       { bst.page.pre.jp pages convert.num.pages * bst.page.post.jp * }
+%       { bst.page.pre.jp pages n.dashify * bst.page.post.jp * }
+%       { bst.page.pre.jp pages * bst.page.post.jp * }
 %      if$
 %     }
 %     { pages multi.page.check
@@ -2948,7 +2541,7 @@ FUNCTION {format.number}
   bst.hide.number #0 = not or
     { "" }
     { is.kanji.entry
-    { bst.number.pre.jp number convert.num * bst.number.post.jp * }
+    { bst.number.pre.jp number * bst.number.post.jp * }
     { bst.number.pre number * bst.number.post * }
       if$
     }
@@ -2960,7 +2553,7 @@ FUNCTION {format.volume}
 { volume empty$
     'skip$
     { is.kanji.entry
-    { bst.volume.pre.jp volume convert.num * bst.volume.post.jp * }
+    { bst.volume.pre.jp volume * bst.volume.post.jp * }
     { bst.volume.pre volume * bst.volume.post * }
       if$
       bst.year.position #3 =
@@ -3038,13 +2631,13 @@ FUNCTION {format.chapter}
     { "" }
     { type empty$ type$ "techreport" = or    % techreport の type は報告書の種別
     % { is.kanji.entry  % jecon.bst では日本語と英語で区別していた
-    %     { bst.chapter.pre.jp chapter convert.num * bst.chapter.post.jp * }
+    %     { bst.chapter.pre.jp chapter * bst.chapter.post.jp * }
     %     { bst.chapter.pre chapter tie.or.space.connect * bst.chapter.post }
     %   if$
     % }
     { bst.chapter.pre chapter tie.or.space.connect bst.chapter.post * }
     { is.kanji.entry
-        { bst.touten.jp * type " " * chapter convert.num * }
+        { bst.touten.jp * type " " * chapter * }
         { ", " * type " " * chapter * }
       if$
     }
@@ -3087,13 +2680,13 @@ FUNCTION {format.translator}
 { kanyaku empty$
    { translator empty$
       { "" }
-      { bst.translator.pre.jp "xxx" translator format.names * bst.translator.post.jp * }
+      { bst.translator.pre.jp translator format.names * bst.translator.post.jp * }
     if$
    }
    { translator empty$
-      { bst.kanyaku.pre.jp "xxx" kanyaku format.names * bst.kanyaku.post.jp * }
-      { bst.kanyaku.pre.jp "xxx" kanyaku format.names * bst.kanyaku.post.jp * 
-    bst.translator.pre.jp * "xxx" translator format.names * bst.translator.post.jp * }
+      { bst.kanyaku.pre.jp kanyaku format.names * bst.kanyaku.post.jp * }
+      { bst.kanyaku.pre.jp kanyaku format.names * bst.kanyaku.post.jp * 
+    bst.translator.pre.jp * translator format.names * bst.translator.post.jp * }
      if$
    }
   if$
@@ -3333,11 +2926,11 @@ FUNCTION {format.hoyakusho}
       % 空でない項目の後にだけ読点を付け，最後の読点は後で除去する．
       jauthor empty$
     'skip$
-    { "xxx" jauthor format.names * "訳" * bst.touten.jp * }
+    { jauthor format.names * "訳" * bst.touten.jp * }
       if$
       jkanyaku empty$
     'skip$
-    { "xxx" jkanyaku format.names * "監訳" * bst.touten.jp * }
+    { jkanyaku format.names * "監訳" * bst.touten.jp * }
       if$
       jtitle empty$
     'skip$
@@ -3349,7 +2942,7 @@ FUNCTION {format.hoyakusho}
       if$
       jyear empty$
     'skip$
-    { jyear convert.year.kanji * "年" * bst.touten.jp * }
+    { jyear * "年" * bst.touten.jp * }
       if$
       jnote empty$
     'skip$
@@ -3737,11 +3330,7 @@ FUNCTION {output.bibitem}
       "]{" write$
       flabel write$            % flabel が full citation
       "}{" write$
-      is.kanji.entry
-        { cyear convert.year.kanji write$ }    % cyear が year
-        { cyear write$ }
-      if$
-      % cyear が year
+      cyear write$            % cyear が year
       "}{" write$
       cite$ write$            % cite$ で keyword がプッシュされる。
       "}" write$
@@ -4259,14 +3848,6 @@ FUNCTION {set.sort.name}
 EXECUTE {set.sort.name.mess}
 ITERATE {set.sort.name}
 
-%%% author or editor が日本語かどうかを判断するための関数
-FUNCTION {set.is.kanji.entry.author}
-{
-  author    field.or.null is.kanji.str$
-  editor    field.or.null is.kanji.str$ or
-  'is.kanji.entry.author :=
-}
-
 %%% エントリーが日本語文献か判断するための関数。
 FUNCTION {set.is.kanji.entry}
 %% まず、langid (or language) フィールドで判断
@@ -4299,7 +3880,6 @@ FUNCTION {set.is.kanji.entry}
 }
 
 %%% 全てのエントリーに対し実行
-ITERATE {set.is.kanji.entry.author}
 ITERATE {set.is.kanji.entry}
 
 %%% 引用順を保持する変数
@@ -5268,34 +4848,6 @@ FUNCTION {forward.pass}
       sort.label.abb 'last.sort.label :=
     }
   if$
-  bst.use.bysame #0 = bst.use.bysame #2 = or
-    % 2 のタイプの bysame を使う場合か bysame を利用しない場合
-    'skip$
-    % 1 のタイプの bysame を使う場合
-    % this.author に現在の author (or editor) を代入
-    { author empty$
-    { editor empty$
-      { "" }
-      'format.editors.alt
-      if$
-    }
-    'format.authors.alt
-      if$
-      'this.author :=
-      % 現在の author (this.author) が一個前の author (prev.author) と同じか？
-      this.author prev.author =
-    % 同じなら extra.labe.bysame に bysame を代入
-    { "bysame" 'extra.label.bysame := }
-    % 同じではないなら prev.author に this.author を代入しておく。
-    { this.author "" =
-        { "abcxyz" }
-        'this.author
-      if$
-      'prev.author :=
-    }
-      if$
-    }
-  if$
 }
 
 %%% 同じ年、同じ著者の文献が複数あるときの year に a を付けるための関数
@@ -5317,7 +4869,7 @@ FUNCTION {reverse.pass}
   "" 'next.extra :=
 }
 
-%%% bysame を付ける。
+%%% 同じ著者の同じ年の文献を数える。
 ITERATE {forward.pass}
 
 %%% 同じ著者の同じ年の文献が複数あるとき a を付ける。
@@ -5329,43 +4881,6 @@ ITERATE {presort.two}
 
 %%% sort.key$ を利用して文献の並べ替え (２回目)
 SORT
-
-FUNCTION {reset.prev.author}
-{ "xxyyzz" 'prev.author := }
-
-EXECUTE {reset.prev.author}
-
-FUNCTION {forward.pass.two}
-{ bst.use.bysame #1 =
-    % Type 1 の bysame を使うケース。
-    { author empty$
-    { editor empty$
-      { "" }
-      'format.editors.alt
-      if$
-    }
-    'format.authors.alt
-     if$
-     'this.author :=
-     % 現在の author (this.author) が一個前の author (prev.author) と同じか？
-     this.author prev.author =
-    % 同じなら extra.labe.bysame に bysame を代入
-    { "bysame" 'extra.label.bysame := }
-    % 同じではないなら prev.author に this.author を代入しておく。
-    { this.author "" =
-        { "abcxyz" }
-        'this.author
-      if$
-      'prev.author :=
-    }
-     if$
-    }
-    % bysame を利用しないか、Type 2 の bysame を使うケースではなにもしない。
-   'skip$
-  if$
-}
-
-ITERATE {forward.pass.two}
 
 FUNCTION{punctuation}
 {
@@ -5385,31 +4900,6 @@ FUNCTION {begin.bib}
 { preamble$ empty$
     'skip$
     { preamble$ write$ newline$ }
-  if$
-  bst.use.bysame #0 =
-     % bysame を使わないケース
-     'skip$
-     % bysame を使うケース
-     { "%%% Definition of \bysame" write$ newline$
-       "\ifx\undefined\bysame" write$ newline$
-       "\newcommand{\bysame}{" bst.bysame.definition * "}" *
-       write$ newline$
-       "\fi" write$ newline$ newline$
-       "%%% Definition of \bysamejp" write$ newline$
-       "\ifx\undefined\bysamejp" write$ newline$
-       "\newcommand{\bysamejp}{" bst.bysame.definition.jp * "}" *
-       write$ newline$
-       "\fi" write$ newline$ newline$
-     }
-  if$
-  %% 数字を漢数字に変換するときの
-  bst.kansuji.jp #0 =
-     'skip$
-     { "%%% Definition of \tatebo" write$ newline$
-       "\ifx\undefined\tatebo" write$ newline$
-       "\newcommand{\tatebo}{" bst.tatebo.definition * "}" *
-       write$ newline$
-       "\fi" write$ newline$ newline$ }
   if$
 
   bst.thebibliography.begin
