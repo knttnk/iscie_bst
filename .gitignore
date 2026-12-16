@@ -1,2 +1,18 @@
+# TeX の中間ファイル
+*.aux
+*.blg
+*.dvi
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex
+*.synctex(busy)
 *.synctex.gz
+*.toc
+
+# Python
+__pycache__/
+
 .vscode/
+参考/
