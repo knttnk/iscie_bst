@@ -46,3 +46,8 @@ I. S. Cie: The ISCIE style option; ISCIE Journal, Vol. 0, No. 0, pp. 000–999 (
 [srinivas2009]
 N. Srinivas, A. Krause, S. Kakade and M. Seeger: Gaussian process optimization in the bandit setting: No regret and experimental design; arXiv preprint arXiv:0912.3995 (2009)
 
+[深谷2009]
+深谷, 久保, 斉藤, 今永, 吉田, 松原, 浅原, 河野, 稲川, 高松: 特許第4383045号 (2009)
+
+[日比野2011]
+日比野, 浅海, 大澤, 戸倉, 浅見, 河野: 特許第4824471号 (2011)

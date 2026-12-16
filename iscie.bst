@@ -38,7 +38,7 @@ ENTRY
   { access address author booktitle chapter doi edition editor howpublished
     institution journal key month note number organization pages publisher
     school series title type url volume year yomi language langid
-    eprint archiveprefix eprinttype
+    eprint archiveprefix eprinttype nationality
 
     % 以下は普通の bst ファイルでは利用されないフィールド
     jauthor jkanyaku jtitle jpublisher jyear jnote
@@ -1054,6 +1054,32 @@ FUNCTION {bst.show.eprint}
 FUNCTION {bst.arxiv.pre}
 { "arXiv preprint arXiv:" }    % (default) -> arXiv preprint arXiv:1706.03762
 % { "arXiv:" }                 % -> arXiv:1706.03762
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%    特許 (@patent)
+
+% number が数字だけで書かれていて，type の指定がないときに，番号の前後に付ける文
+% 字列．nationality フィールドがあれば，さらにその前に付ける．
+
+% 特許番号の前に付ける文字列 (英語文献用)
+%
+FUNCTION {bst.patent.pre}
+{ "Patent~" }    % (default)
+
+% 特許番号の後に付ける文字列 (英語文献用)
+%
+FUNCTION {bst.patent.post}
+{ "" }      % (default)
+
+% 特許番号の前に付ける文字列 (日本語文献用)
+%
+FUNCTION {bst.patent.pre.jp}
+{ "特許第" }    % (default)
+
+% 特許番号の後に付ける文字列 (日本語文献用)
+%
+FUNCTION {bst.patent.post.jp}
+{ "号" }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    邦訳書
@@ -3569,7 +3595,11 @@ FUNCTION {format.misc.title}
     { howpublished empty$
       type$ "booklet" =
         { address empty$ }
+        { type$ "patent" =
+        { number empty$ }
         { url.is.shown doi.is.shown or eprint.is.shown or not }
+          if$
+        }
       if$
       and
     }
@@ -3581,6 +3611,53 @@ FUNCTION {format.misc.title}
       { bst.title.pre title remove.title.period *
     int { "" } { bst.title.post } if$ * }
      if$
+    }
+  if$
+}
+
+%%% 特許番号．number がなければ howpublished を使う．
+FUNCTION {format.patent.number}
+{ number empty$
+    { format.howpublished }
+    { type empty$
+    { number #1 #1 substring$ is.num
+        % 「2001-123456」のような出願・公開番号には「特許第…号」を付けられない
+        { is.kanji.entry
+        { number "-" contains.str }
+        { #0 }
+          if$
+            { "type (e.g., 特開) is needed for the patent number in " cite$ * warning$
+          number
+        }
+        { is.kanji.entry
+            { bst.patent.pre.jp number * bst.patent.post.jp * }
+            { bst.patent.pre number * bst.patent.post * }
+          if$
+        }
+          if$
+          #1
+        }
+        % 「US6285999B1」や「特開2001-123456」のように書かれているときは，そのまま使う
+        { number #0 }
+      if$
+    }
+    { is.kanji.entry
+        { type number * }
+        { type number tie.or.space.connect }
+      if$
+      #1
+    }
+      if$
+      % 国名を付けるか
+      nationality empty$ not and
+    { 's :=
+      is.kanji.entry
+        { nationality s * }
+        { nationality " " * s * }
+      if$
+    }
+    'skip$
+      if$
     }
   if$
 }
@@ -3994,6 +4071,29 @@ FUNCTION {online}
   format.note output.nocomma
   fin.entry
   empty.misc.check
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%    patent の処理
+%
+% 必須: author, number, year    任意: title, type, nationality, month, note
+FUNCTION {patent}
+{ output.bibitem
+  format.authors "author" output.check.nocomma
+  bst.year.position #0 =
+    { format.year "year" output.check.nocomma }
+    'skip$
+  if$
+  format.misc.title output.nocomma
+  format.patent.number "number" output.check.nocomma
+
+  bst.year.position #0 = not
+    { format.date output.nocomma }
+    { format.month output.nocomma }
+  if$
+
+  format.note output.nocomma
+  fin.entry
 }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

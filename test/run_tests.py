@@ -30,7 +30,8 @@ CASES = HERE / "cases"
 # フィールドが足りない文献で出る，想定どおりの警告
 EXPECTED_WARNING = re.compile(
     r"Warning--(empty |there's no year |there is no volume|there's a number but no volume "
-    r"|can't use both |to sort, need |all relevant fields are empty )"
+    r"|can't use both |to sort, need |all relevant fields are empty "
+    r"|type \(e\.g\., 特開\) is needed )"
 )
 
 
@@ -81,7 +82,7 @@ def normalize(text):
 
 # ---------------------------------------------------------------- 1. エラーの検査
 TYPES = ("article book booklet inbook incollection inproceedings conference manual "
-         "mastersthesis misc online phdthesis proceedings techreport unpublished").split()
+         "mastersthesis misc online patent phdthesis proceedings techreport unpublished").split()
 FIELDS = {
     "en": dict(author="Smith, John and Doe, Jane", editor="Roe, Alice and Poe, Bob",
                title="Title Words", journal="Journal Name", booktitle="Book Title",
@@ -90,7 +91,8 @@ FIELDS = {
                pages="10--20", chapter="5", series="Series", edition="2", month="6",
                year="2001", type="Type", howpublished="Howpublished", note="Note",
                url="https://example.com/", doi="10.1000/a", access="2020-01-01",
-               eprint="2001.00001", archiveprefix="arXiv", eprinttype="arXiv"),
+               eprint="2001.00001", archiveprefix="arXiv", eprinttype="arXiv",
+               nationality="Nationality"),
     "ja": dict(author="山田, 太郎 and 佐藤, 花子", editor="鈴木, 一郎 and 高橋, 二郎",
                title="題目", journal="雑誌名", booktitle="書名",
                publisher="出版社", school="大学", institution="研究所",
@@ -99,6 +101,7 @@ FIELDS = {
                year="2001", type="種別", howpublished="公開方法", note="備考",
                url="https://example.com/", doi="10.1000/a", access="2020年1月1日",
                eprint="2001.00001", archiveprefix="arXiv", eprinttype="arXiv",
+               nationality="国名",
                translator="田中, 三郎", kanyaku="伊藤, 四郎",
                jauthor="渡辺, 五郎", jtitle="邦題", jpublisher="訳書出版", jyear="2005"),
 }
@@ -141,7 +144,8 @@ def test_smoke(bst):
             plain = normalize(to_plain(v).replace("https://", ""))
             if re.search(r"[,;:][,;:]|[,;:]\(\d|\(,|,\)", plain):
                 errors.append(f"区切りが重なっている: {k}: {v}")
-            names = [x for x in FIELDS[k.split("-")[1]].values() if x.isalpha()]
+            names = [x for f, x in FIELDS[k.split("-")[1]].items()
+                     if x.isalpha() and f != "nationality"]    # 国名は特許番号と1つの語句になる
             if any(a + b in plain for a in map(normalize, names) for b in map(normalize, names)):
                 errors.append(f"区切りがない: {k}: {v}")
     return len(keys), errors

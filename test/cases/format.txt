@@ -204,3 +204,27 @@ J.~Smith: Title; arXiv preprint arXiv:2001.00001 (2020), submitted
 
 [eprint-other]
 J.~Smith: Title; bioRxiv:2020.01.01.000001, \url{https://doi.org/10.1101/2020.01.01.000001} (2020)
+
+[patent]
+J.~Smith: Title; U.S. Patent~1,234,567 (2001)
+
+[patent-type]
+J.~Smith: Title; U.S. Patent Application Publication 2001/0012345 (2001)
+
+[patent-code]
+J.~Smith: Title; US1234567B1 (2001)
+
+[patent-ja]
+山田：題目；特許第1234567号 (2001)
+
+[patent-ja-type]
+山田：題目；特開2001-123456 (2001)
+
+[patent-ja-code]
+山田：題目；特開2001-123456 (2001)
+
+[patent-ja-country]
+山田：題目；米国特許第1234567号 (2001)
+
+[patent-howpublished]
+山田：題目；特許第1234567号 (2001)
