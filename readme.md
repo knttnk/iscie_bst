@@ -24,6 +24,15 @@ ISCIEの[論文誌，学会誌](https://www.iscie.or.jp/pub/journal)に発行す
 
 参考文献の書式は，学会の[執筆要項と標準表記法](https://www.iscie.or.jp/pub/journal)，および最近の掲載論文の表記に合わせています．
 
+# Test
+`iscie.bst` を変更したときは，つぎのコマンドで，エラーが出ないことと，書式が変わっていないことを確認できます．Python と TeX Live（2021以降）が必要です．GitHub に push したときにも自動で実行されます．
+
+```sh
+python test/run_tests.py
+```
+
+書式を意図して変更した場合は，`python test/run_tests.py --update` で `test/cases/format.txt` を作り直し，差分を確認してください．
+
 # Trouble shooting
 ### 日本語論文で，著者の名字が表示されない．
 Set upの2をご覧ください．
