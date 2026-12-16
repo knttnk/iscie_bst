@@ -380,17 +380,25 @@ FUNCTION {bst.and.others.num}
 { #9999 }      % 99人以上なら省略する（実質省略しない）。(default)
 % { #4 }
 
-% 著者数がある値より大きい場合には、参考文献部分で著者の一部の名前しか表示されな
-% い。具体的には、著者数が N1 より大きい場合には、著者の中の最初の N2 人の名前だ
-% けが表示される（他の著者は et al.で省略される）
-% 
-% 次の関数により N1 の値を設定する。
-FUNCTION {bst.max.author.num}
-{ #4 }    %  (default)
+% 参考文献の一覧で、著者（編者）を何人まで表示するか。
+%
+% 著者が bst.max.author.num 人以下なら、全員を表示する。それより多いときは、先頭の
+% bst.max.author.num.display 人だけを表示し、残りを「et al.」「ほか」と省略する。
+%
+%   bst.max.author.num  bst.max.author.num.display  表示
+%          #3                     #2                3人まで全員、4人以上は2人とほか (default)
+%          #4                     #1                4人まで全員、5人以上は1人とほか
+%          #9999                  #2                何人でも全員
+%
+% bst.max.author.num.display には、1以上、bst.max.author.num 以下の値を指定する。
 
-% 次の関数により N2 の値を設定する。
+% 全員を表示する人数の上限
+FUNCTION {bst.max.author.num}
+{ #3 }    % (default)
+
+% 省略するときに表示する人数
 FUNCTION {bst.max.author.num.display}
-{ #1 }    % (default)
+{ #2 }    % (default)
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -399,12 +407,12 @@ FUNCTION {bst.max.author.num.display}
 %%% 英語用
 %
 FUNCTION {bst.and.others}
-{ " et~al." }     % (default)
+{ ", et~al." }    % (default)
 
 %%% 日本語用
 %
 FUNCTION {bst.and.others.jp}
-{ "，ほか" }    % (default)
+{ "ほか" }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    author 

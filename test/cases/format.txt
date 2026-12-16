@@ -17,22 +17,22 @@ J.~Smith: Title; \textit{Journal}, Vol.~1
 A.~Aoki, B.~Baba and C.~Chiba: Title; \textit{Journal}, Vol.~1 (2001)
 
 [author4]
-A.~Aoki, B.~Baba, C.~Chiba and D.~Date: Title; \textit{Journal}, Vol.~1 (2001)
+A.~Aoki, B.~Baba, et~al.: Title; \textit{Journal}, Vol.~1 (2001)
 
 [author5]
-A.~Aoki et~al.: Title; \textit{Journal}, Vol.~1 (2001)
+A.~Aoki, B.~Baba, et~al.: Title; \textit{Journal}, Vol.~1 (2001)
 
 [author3-ja]
 青木，馬場，千葉：題目；雑誌，Vol.~1 (2001)
 
 [author4-ja]
-青木，馬場，千葉，伊達：題目；雑誌，Vol.~1 (2001)
+青木，馬場ほか：題目；雑誌，Vol.~1 (2001)
 
 [author5-ja]
-青木，ほか：題目；雑誌，Vol.~1 (2001)
+青木，馬場ほか：題目；雑誌，Vol.~1 (2001)
 
 [author-others]
-A.~Aoki et~al.: Title; \textit{Journal}, Vol.~1 (2001)
+A.~Aoki, et~al.: Title; \textit{Journal}, Vol.~1 (2001)
 
 [author-org]
 {National Aeronautics and Space Administration}: Title; \textit{Journal}, Vol.~1 (2001)

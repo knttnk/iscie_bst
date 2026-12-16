@@ -9,6 +9,7 @@
 1. エラーの検査: すべてのエントリー型で，言語とフィールドの有無を変えた文献を処理し，
    エラーや想定外の警告が出ないことを確認する．カスタマイズ用の設定も1つずつ変える．
 2. 出力の比較:
+   - 著者の人数の設定  人数の設定と著者の数を変えて，省略のしかたが正しいか
    - cases/published.*  掲載済みの論文や学会の資料の表記と一致するか
    - cases/format.*     保存してある出力から変わっていないか
 """
@@ -176,8 +177,56 @@ def test_settings(bst):
 
 
 # ---------------------------------------------------------------- 2. 出力の比較
+def set_authors(bst, limit, shown):
+    """著者を何人まで全員表示するか (limit) と，省略するときに何人表示するか (shown) を変える．"""
+    bst = set_value(bst, "bst.max.author.num", r"#\d+", f"#{limit}")
+    return set_value(bst, "bst.max.author.num.display", r"#\d+", f"#{shown}")
+
+
+def test_authors(bst):
+    en = "Aoki Baba Chiba Date Endo Fujii".split()
+    ja = "青木 馬場 千葉 伊達 遠藤 藤井".split()
+
+    def join(names, others, is_ja):
+        if is_ja:
+            return "，".join(names) + "ほか" * others
+        if others:
+            return ", ".join(names) + ", et~al."
+        return " and ".join([", ".join(names[:-1]), names[-1]] if names[1:] else names)
+
+    errors, n = [], 0
+    for limit, shown in ((3, 2), (4, 1), (2, 1), (3, 3), (1, 1), (9999, 2)):
+        bib, want = "", {}
+        for is_ja in (False, True):
+            for count in range(1, 7):
+                for others in (False, True):    # .bib に「and others」と書かれているか
+                    people = (ja if is_ja else en)[:count]
+                    names = people if is_ja else [f"{x[0]}.~{x}" for x in people]
+                    cut = count + others > limit
+                    text = join(names[:shown] if cut else names, others or cut, is_ja)
+                    field = " and ".join([f"{x}, {'某' if is_ja else x[0] + '.'}" for x in people]
+                                         + ["others"] * others)
+                    key = f"{'ja' if is_ja else 'en'}{count}{'-others' * others}"
+                    rest = ("題目", "書名") if is_ja else ("Title", "Book")
+                    bib += entry("misc", key, dict(author=field, title=rest[0], year="2001"))
+                    want[key] = f"{text}{'：' if is_ja else ': '}{rest[0]} (2001)"
+                    bib += entry("book", key + "-editor",
+                                 dict(editor=field, title=rest[1], publisher="P", year="2001"))
+                    if is_ja:
+                        want[key + "-editor"] = f"{text}（編）：書名，P (2001)"
+                    else:
+                        mark = "Eds." if count + others > 1 else "Ed."
+                        want[key + "-editor"] = f"{text} ({mark}): \\textit{{Book}}, P (2001)"
+        code, bad, items = run_bibtex(bib, list(want), set_authors(bst, limit, shown))
+        n += len(want)
+        errors += ([f"終了コード {code}"] if code else []) + bad[:5]
+        errors += [f"{limit}人まで全員，{shown}人とほか: {k}\n    期待: {w}\n    出力: {items.get(k)}"
+                   for k, w in want.items() if items.get(k) != w]
+    return n, errors
+
+
 def test_published(bst):
-    bst = set_value(bst, "bst.max.author.num", r"#\d+", "#9999")    # 掲載例の著者の人数は論文ごとに違うので，全員を表示して比べる
+    bst = set_authors(bst, 9999, 2)    # 掲載例の著者の人数は論文ごとに違うので，全員を表示して比べる
     bib = (CASES / "published.bib").read_text(encoding="utf-8")
     expected = read_expected(CASES / "published.txt")
     code, bad, items = run_bibtex(bib, keys_of(bib), bst)
@@ -222,6 +271,7 @@ def main():
     for title, run in (
         ("エラーの検査（型とフィールド）", lambda: test_smoke(bst)),
         ("エラーの検査（設定の変更）", lambda: test_settings(bst)),
+        ("著者の人数の設定", lambda: test_authors(bst)),
         ("掲載済みの表記との比較", lambda: test_published(bst)),
         ("保存した出力との比較", lambda: test_format(bst, args.update)),
     ):
