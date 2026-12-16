@@ -38,6 +38,7 @@ ENTRY
   { access address author booktitle chapter doi edition editor howpublished
     institution journal key month note number organization pages publisher
     school series title type url volume year yomi language langid
+    eprint archiveprefix eprinttype
 
     % 以下は普通の bst ファイルでは利用されないフィールド
     jauthor jkanyaku jtitle jpublisher jyear jnote
@@ -1035,6 +1036,24 @@ FUNCTION {bst.url.doi}
 % { #0 }    % (default) -> 両方表示
 % { #1 }    % -> URL のみ表示
 { #2 }      % -> DOI のみ表示
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%    eprint (arXiv などのプレプリント)
+
+% eprint フィールド．arXiv の番号などを指定する．@misc，@online，@unpublished と，
+% journal がない（または journal が arXiv や CoRR の）@article で表示される．
+% 番号を表示するときは，arXiv の URL と DOI は表示しない．
+
+% 非ゼロなら eprint を表示．ゼロなら非表示．
+FUNCTION {bst.show.eprint}
+{ #1 }      % non-#0 -> eprint を表示 (default)
+% { #0 }    % #0 -> eprint を非表示
+
+% arXiv の番号の前に付ける文字列
+%
+FUNCTION {bst.arxiv.pre}
+{ "arXiv preprint arXiv:" }    % (default) -> arXiv preprint arXiv:1706.03762
+% { "arXiv:" }                 % -> arXiv:1706.03762
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    邦訳書
@@ -3315,22 +3334,157 @@ FUNCTION {format.hoyakusho}
   if$
 }
 
+%%% <文字列> <探す文字列> contains.str -> 含まれていれば 1，いなければ 0
+FUNCTION {contains.str}
+{ 'ss :=
+  't :=
+  #0 'int :=
+  { t empty$ int or not }
+    { t #1 ss text.length$ substring$ ss =
+    { #1 'int := }
+    { t #2 global.max$ substring$ 't := }
+      if$
+    }
+  while$
+  int
+}
+
+%%% eprint の番号．先頭の「arXiv:」は除く．eprint フィールドがないときは，
+%%% volume = {abs/1706.03762} のように書かれた番号を使う (Semantic Scholar などの形式)．
+FUNCTION {eprint.number}
+{ eprint empty$
+    { volume empty$
+    { "" }
+    { volume #1 #4 substring$ "abs/" =
+        { volume #5 global.max$ substring$ }
+        { "" }
+      if$
+    }
+      if$
+    }
+    { eprint #1 #6 substring$ "l" change.case$ "arxiv:" =
+    { eprint #7 global.max$ substring$ }
+    { eprint }
+      if$
+    }
+  if$
+}
+
+%%% eprint の公開元．指定がなければ arXiv とみなす．
+FUNCTION {eprint.archive}
+{ archiveprefix empty$
+    { eprinttype empty$
+    { "arXiv" }
+    { eprinttype }
+      if$
+    }
+    { archiveprefix }
+  if$
+}
+
+%%% eprint を表示するか判断する関数
+FUNCTION {eprint.is.shown}
+{ eprint.number empty$ bst.show.eprint not or
+    { #0 }
+    % 論文の URL が入っているケースを除く
+    { eprint.number #1 #4 substring$ "http" =
+    { #0 }
+    % howpublished に同じ番号が書かれているケースを除く
+    { howpublished empty$
+        { #1 }
+        { howpublished eprint.number contains.str not }
+      if$
+    }
+      if$
+    }
+  if$
+}
+
+%%% arXiv の番号を表示するか判断する関数
+FUNCTION {arxiv.is.shown}
+{ eprint.is.shown
+    { eprint.archive "l" change.case$ "arxiv" = }
+    { #0 }
+  if$
+}
+
+%%% journal が arXiv か判断する関数．CoRR は arXiv の計算機科学の分野の名前．
+FUNCTION {journal.is.arxiv}
+{ journal empty$
+    { #0 }
+    { journal "l" change.case$ 't :=
+      t "corr" =
+      t #1 #5 substring$ "arxiv" = or
+    }
+  if$
+}
+
+%%% @article の journal の代わりに eprint を表示するか判断する関数
+FUNCTION {article.is.eprint}
+{ journal empty$
+    'eprint.is.shown
+    { arxiv.is.shown journal.is.arxiv and }
+  if$
+}
+
+FUNCTION {format.eprint}
+{ eprint.is.shown
+    { arxiv.is.shown
+    { bst.arxiv.pre eprint.number * }
+    { eprint.archive ":" * eprint.number * }
+      if$
+    }
+    { "" }
+  if$
+}
+
+%%% @article の journal の整形
+FUNCTION {format.journal.eprint}
+{ article.is.eprint
+    'format.eprint
+    { journal.is.arxiv
+    { journal }    % 雑誌名ではないので，斜体にしない
+    'format.journal
+      if$
+    }
+  if$
+}
+
+%%% DOI があるか判断する関数．arXiv の番号と重複する DOI は，ないものとして扱う．
+FUNCTION {doi.is.available}
+{ doi empty$ bst.show.doi not or
+    { #0 }
+    { arxiv.is.shown
+    { doi "10.48550/" contains.str not }
+    { #1 }
+      if$
+    }
+  if$
+}
+
 %%% URL を表示するか判断する関数
 FUNCTION {url.is.shown}
 { url empty$
     { #0 }
+    { arxiv.is.shown
+    { url "arxiv.org/" contains.str }
+    { #0 }
+      if$
+    { #0 }    % arXiv の番号と重複する URL
     { type$ "online" = bst.show.url or
       % DOI だけを表示するケースを除く
-      doi empty$ bst.show.doi not or bst.url.doi #2 = not or and
+      doi.is.available not bst.url.doi #2 = not or and
+    }
+      if$
     }
   if$
 }
 
 %%% DOI を表示するか判断する関数
 FUNCTION {doi.is.shown}
-{ doi empty$ bst.show.doi not or
-    { #0 }
+{ doi.is.available
     { url.is.shown not bst.url.doi #1 = not or }
+    { #0 }
   if$
 }
 
@@ -3360,9 +3514,18 @@ FUNCTION {comma.by.lang}
   if$
 }
 
-%%% URL と DOI を表示する．howpublished があるときは，その後に区切りを付ける．
+%%% howpublished の後に eprint を表示する．
+FUNCTION {format.howpublished.eprint}
+{ howpublished empty$ eprint.is.shown not or
+    { "" }
+    'comma.by.lang
+  if$
+  format.eprint *
+}
+
+%%% URL と DOI を表示する．howpublished か eprint があるときは，その後に区切りを付ける．
 FUNCTION {format.url.doi}
-{ howpublished empty$
+{ howpublished empty$ eprint.is.shown not and
     { "" }
     { url.is.shown doi.is.shown or
     'comma.by.lang
@@ -3402,11 +3565,11 @@ FUNCTION {format.misc.title}
 { title empty$
     { "" }
     { type$ "unpublished" =
-    { #1 }
+    { eprint.is.shown not }
     { howpublished empty$
       type$ "booklet" =
         { address empty$ }
-        { url.is.shown doi.is.shown or not }
+        { url.is.shown doi.is.shown or eprint.is.shown or not }
       if$
       and
     }
@@ -3537,12 +3700,16 @@ FUNCTION {article}
   if$
   format.title "title" output.check.nocomma
 
-  format.journal "journal" output.check.nocomma
+  format.journal.eprint "journal" output.check.nocomma
   bst.year.position #2 =
     { format.date output.nocomma }
     'skip$
   if$
-  format.vol.num.pages output.nocomma
+  article.is.eprint
+  journal.is.arxiv volume empty$ and number empty$ and pages empty$ and or
+    'skip$
+    { format.vol.num.pages output.nocomma }
+  if$
 
   bst.year.position #1 =
     { format.date output.nocomma }
@@ -3787,6 +3954,7 @@ FUNCTION {misc}
 
   remove.irrelevant.kutoten
 
+  format.howpublished.eprint output.nocomma
   format.url.doi output.nocomma
 
   bst.year.position #0 = not
@@ -3814,6 +3982,7 @@ FUNCTION {online}
 
   remove.irrelevant.kutoten
 
+  format.howpublished.eprint output.nocomma
   format.url.doi output.nocomma
 
   bst.year.position #0 = not
@@ -3923,6 +4092,7 @@ FUNCTION {unpublished}
     'skip$
   if$
   format.misc.title "title" output.check.nocomma
+  format.eprint output.nocomma
 
   bst.year.position #0 = not
     { format.date remove.pre.comma.period output.nocomma }

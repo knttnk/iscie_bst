@@ -89,7 +89,8 @@ FIELDS = {
                organization="Organization", address="Address", volume="3", number="4",
                pages="10--20", chapter="5", series="Series", edition="2", month="6",
                year="2001", type="Type", howpublished="Howpublished", note="Note",
-               url="https://example.com/", doi="10.1000/a", access="2020-01-01"),
+               url="https://example.com/", doi="10.1000/a", access="2020-01-01",
+               eprint="2001.00001", archiveprefix="arXiv", eprinttype="arXiv"),
     "ja": dict(author="山田, 太郎 and 佐藤, 花子", editor="鈴木, 一郎 and 高橋, 二郎",
                title="題目", journal="雑誌名", booktitle="書名",
                publisher="出版社", school="大学", institution="研究所",
@@ -97,6 +98,7 @@ FIELDS = {
                pages="10--20", chapter="5", series="叢書", edition="2", month="6",
                year="2001", type="種別", howpublished="公開方法", note="備考",
                url="https://example.com/", doi="10.1000/a", access="2020年1月1日",
+               eprint="2001.00001", archiveprefix="arXiv", eprinttype="arXiv",
                translator="田中, 三郎", kanyaku="伊藤, 四郎",
                jauthor="渡辺, 五郎", jtitle="邦題", jpublisher="訳書出版", jyear="2005"),
 }

@@ -171,3 +171,36 @@ J.~Smith: Title; Web, \url{https://example.com/} (2001), accessed on 2023-01-28
 
 [online-access-ja]
 山田：題目；\url{https://example.com/} (2001)（アクセス日: 2023年1月28日）
+
+[arxiv]
+J.~Smith: Title; arXiv preprint arXiv:2001.00001 (2020)
+
+[arxiv-scholar]
+J.~Smith: Title; arXiv preprint arXiv:2001.00001 (2020)
+
+[arxiv-dblp]
+J.~Smith: Title; arXiv preprint arXiv:2001.00001 (2020)
+
+[arxiv-semanticscholar]
+J.~Smith: Title; arXiv preprint arXiv:2001.00001 (2020)
+
+[arxiv-ads]
+J.~Smith: Title; arXiv preprint arXiv:2001.00001 (2020)
+
+[arxiv-zotero]
+J.~Smith: Title; arXiv preprint arXiv:2001.00001 (2020)
+
+[arxiv-published]
+J.~Smith: Title; \textit{Journal}, Vol.~1 (2021)
+
+[arxiv-howpublished]
+J.~Smith: Title; arXiv:2001.00001 (2020)
+
+[arxiv-unpublished]
+J.~Smith: Title; arXiv preprint arXiv:2001.00001 (2020), submitted
+
+[arxiv-ja]
+山田：題目；arXiv preprint arXiv:2001.00001 (2020)
+
+[eprint-other]
+J.~Smith: Title; bioRxiv:2020.01.01.000001, \url{https://doi.org/10.1101/2020.01.01.000001} (2020)

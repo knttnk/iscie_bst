@@ -43,3 +43,6 @@ I. S. Cie: The ISCIE style option; ISCIE Journal, Vol. 0, No. 0, pp. 000–999 (
 [template-ja]
 田中，山田：論文題目；雑誌名, Vol. 0, No. 0, pp. 00–99 (1999)
 
+[srinivas2009]
+N. Srinivas, A. Krause, S. Kakade and M. Seeger: Gaussian process optimization in the bandit setting: No regret and experimental design; arXiv preprint arXiv:0912.3995 (2009)
+
