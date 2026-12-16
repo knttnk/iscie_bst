@@ -61,6 +61,37 @@ ENTRY
 %%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+% 日本語文献の区切りの記号．
+%
+% ここを変えると，日本語文献の区切りがすべて変わる．最近の掲載論文に合わせて半角に
+% してある．学会のテンプレートのように全角にするときは，コメントの方を使う．
+
+% 著者の間や，雑誌名の後など
+FUNCTION {bst.touten.jp}
+{ ", " }    % (default)
+% { "，" }
+
+% 著者の後
+FUNCTION {bst.colon.jp}
+{ ": " }    % (default)
+% { "：" }
+
+% 題目の後
+FUNCTION {bst.semicolon.jp}
+{ "; " }    % (default)
+% { "；" }
+
+% 「編」「訳」などを囲む括弧
+FUNCTION {bst.kakko.jp}
+{ " (" }    % (default)
+% { "（" }
+
+FUNCTION {bst.kokka.jp}
+{ ")" }     % (default)
+% { "）" }
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 % Economics の reference では, first author 名は「姓, 名」の順番で表記し、
 % second author 以下は「名 姓」とするという場合が多いが、これを変更するための関数。
 % Editor にも適用。日本語文献は関係なし。#0 か #1 か #2 を選択可。
@@ -301,7 +332,7 @@ FUNCTION {bst.ands}
 % "A氏 _ B氏 _ C氏" の "_" の部分に入る文字列
 %
 FUNCTION {bst.and.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%    「引用部分」での author 名の間に入る文字列
@@ -325,7 +356,7 @@ FUNCTION {bst.cite.ands}
 % 引用部分の "A氏 _ B氏 _ C氏" の "_" の部分に入る文字列
 %
 FUNCTION {bst.cite.and.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -393,7 +424,7 @@ FUNCTION {bst.author.pre.jp}
 % author の後に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.author.post.jp}
-{ "：" }      % (default)
+{ bst.colon.jp }      % (default)
 
 %%% 日本語文献の author, editor の姓・名の間に入れる文字列 
 % (姓名のどちらか一方が一文字のケース)
@@ -454,7 +485,7 @@ FUNCTION {bst.title.pre.jp}
 % title の後に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.title.post.jp}
-{ "；" }    % (default)
+{ bst.semicolon.jp }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    book 用 title
@@ -549,12 +580,12 @@ FUNCTION {bst.editor.jp}
 % kanyaku の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.kanyaku.pre.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % kanyaku の後に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.kanyaku.post.jp}
-{ "（監訳）" }    % (default)
+{ bst.kakko.jp "監訳" * bst.kokka.jp * }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    translator (翻訳者)
@@ -562,12 +593,12 @@ FUNCTION {bst.kanyaku.post.jp}
 % translator の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.translator.pre.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % translator の後に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.translator.post.jp}
-{ "（訳）" }    % (default)
+{ bst.kakko.jp "訳" * bst.kokka.jp * }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    edition
@@ -585,7 +616,7 @@ FUNCTION {bst.edition.post}
 % edition の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.edition.pre.jp}
-{ "，第" }    % (default)
+{ bst.touten.jp "第" * }    % (default)
 
 % edition の前に付ける文字列 (日本語文献用)
 %
@@ -608,7 +639,7 @@ FUNCTION {bst.volume.post}
 % volume の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.volume.pre.jp}
-{ "，Vol.~" }    % (default)
+{ bst.touten.jp "Vol.~" * }    % (default)
 
 % volume の後に付ける文字列 (日本語文献用)
 %
@@ -752,7 +783,7 @@ FUNCTION {bst.address.post}
 % address の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.address.pre.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % address の後に付ける文字列 (日本語文献用)
 %
@@ -775,7 +806,7 @@ FUNCTION {bst.publisher.post}
 % publisher の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.publisher.pre.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % publisher の後に付ける文字列 (日本語文献用)
 %
@@ -798,7 +829,7 @@ FUNCTION {bst.series.post}
 % series の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.series.pre.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % series の後に付ける文字列 (日本語文献用)
 %
@@ -820,7 +851,7 @@ FUNCTION {bst.organization.post}
 % organization の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.organization.pre.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % organization の後に付ける文字列 (日本語文献用)
 %
@@ -843,7 +874,7 @@ FUNCTION {bst.school.post}
 % school の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.school.pre.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % school の後に付ける文字列 (日本語文献用)
 %
@@ -866,7 +897,7 @@ FUNCTION {bst.institution.post}
 % institution の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.institution.pre.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % institution の後に付ける文字列 (日本語文献用)
 %
@@ -944,12 +975,12 @@ FUNCTION {bst.access.post}
 % accessの前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.access.pre.jp}
-{ "（アクセス日: " } % (default)
+{ bst.kakko.jp "アクセス日: " * } % (default)
 
 % accessの後に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.access.post.jp}
-{ "）" }    % (default)
+{ bst.kokka.jp }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    DOI (digital object identifier)
@@ -1042,20 +1073,16 @@ FUNCTION {bst.patent.post.jp}
 %    邦訳書
 
 FUNCTION {bst.hoyakusho.pre.jp}
-{ "（" }    % (default)
+{ "(" }    % (default)
 
 FUNCTION {bst.hoyakusho.post.jp}
-{ "）" }    % (default)
+{ ")" }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 % 句点の指定．
 FUNCTION {bst.kuten.jp}
 { "．" }    % (default)
-
-% 読点の指定．
-FUNCTION {bst.touten.jp}
-{ "，" }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    
@@ -1106,7 +1133,7 @@ FUNCTION {bst.note.post}
 % noteの前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.note.pre.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % noteの後に付ける文字列 (日本語文献用)
 %
@@ -1903,10 +1930,10 @@ FUNCTION {editor.mark}
 FUNCTION {format.editors}
 { editor empty$
     { "" }
-    % 「名前 (Eds.): 」「名前（編）：」の順に付ける．
+    % 「名前 (Eds.): 」「名前 (編): 」の順に付ける．
     { editor check.kanji.str
     { bst.author.pre.jp editor format.names *
-      "（" * bst.editor.jp * "）" * bst.author.post.jp * }
+      bst.kakko.jp * bst.editor.jp * bst.kokka.jp * bst.author.post.jp * }
     { bst.author.pre editor format.names *
       " (" * editor.mark * ")" * bst.author.post * }
       if$
@@ -1919,8 +1946,8 @@ FUNCTION {format.editors.x}
 { editor empty$
     { "" }
     { is.kanji.entry
-    { "（" editor format.names *
-      "（" * bst.editor.jp * "））" * }
+    { bst.kakko.jp editor format.names *
+      bst.kakko.jp * bst.editor.jp * bst.kokka.jp * bst.kokka.jp * }
     { " (" editor format.names * ", " * editor.mark * ")" * }
       if$
     }
@@ -1978,9 +2005,13 @@ FUNCTION {remove.irrelevant.period.comma}
   if$
 }
 
-%%% 最後についている「，」、「、」、「．」、「．」を除去する関数 (邦訳書用)
+%%% 最後についている「, 」、「，」、「、」、「．」、「．」を除去する関数 (邦訳書用)
 FUNCTION {remove.irrelevant.kutoten}
 { 's :=
+  s #-1 #2 substring$ ", " =
+    { s #-3 global.max$ substring$ 's := }
+    'skip$
+  if$
   s empty$
     { "" }
     { bst.pbibtex.version #2 =

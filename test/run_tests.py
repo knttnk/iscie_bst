@@ -195,7 +195,7 @@ def test_authors(bst):
 
     def join(names, others, is_ja):
         if is_ja:
-            return "，".join(names) + "ほか" * others
+            return ", ".join(names) + "ほか" * others
         if others:
             return ", ".join(names) + ", et~al."
         return " and ".join([", ".join(names[:-1]), names[-1]] if names[1:] else names)
@@ -215,11 +215,11 @@ def test_authors(bst):
                     key = f"{'ja' if is_ja else 'en'}{count}{'-others' * others}"
                     rest = ("題目", "書名") if is_ja else ("Title", "Book")
                     bib += entry("misc", key, dict(author=field, title=rest[0], year="2001"))
-                    want[key] = f"{text}{'：' if is_ja else ': '}{rest[0]} (2001)"
+                    want[key] = f"{text}: {rest[0]} (2001)"
                     bib += entry("book", key + "-editor",
                                  dict(editor=field, title=rest[1], publisher="P", year="2001"))
                     if is_ja:
-                        want[key + "-editor"] = f"{text}（編）：書名，P (2001)"
+                        want[key + "-editor"] = f"{text} (編): 書名, P (2001)"
                     else:
                         mark = "Eds." if count + others > 1 else "Ed."
                         want[key + "-editor"] = f"{text} ({mark}): \\textit{{Book}}, P (2001)"
