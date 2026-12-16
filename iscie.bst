@@ -1741,7 +1741,14 @@ FUNCTION {format.names}
             ss 't :=
           }
           % A-1-2: first name が alphabet のケース (つまり、カタカナの外国人名)
-          { nameptr #1 =
+          { s nameptr "{ll}" format.name$ #1 text.prefix$ is.kanji.str$ not
+            % last name も alphabet なら，英語文献と同じ形式にする
+            { bst.first.name.initial #0 =
+                { s nameptr "{ff~}{vv~}{ll}{, jj}" format.name$ 't := }
+                { s nameptr "{f.~}{vv~}{ll}{, jj}" format.name$ 't := }
+              if$
+            }
+            { nameptr #1 =
             % A-1-2-1: first author のケース (last name - first name の order)
             { bst.author.name #0 =
               bst.author.name #1 = or
@@ -1763,6 +1770,8 @@ FUNCTION {format.names}
                   s nameptr "{ff}" format.name$ 'tt :=
                   ss bst.touten.jp * tt * 't := }
               if$
+            }
+          if$
             }
           if$
           }
@@ -2147,7 +2156,7 @@ FUNCTION {remove.irrelevant.period.comma}
 FUNCTION {remove.irrelevant.kutoten}
 { 's :=
   s empty$
-    { "" * }
+    { "" }
     { bst.pbibtex.version #2 =
     { s #-1 #1 substring$ "、" =
       s #-1 #1 substring$ "，" = or
@@ -2161,7 +2170,7 @@ FUNCTION {remove.irrelevant.kutoten}
       s #-1 #3 substring$ "，" = or
       s #-1 #3 substring$ "。" = or
       s #-1 #3 substring$ "．" = or
-         { s #-6 global.max$ substring$ "" * }
+         { s #-4 global.max$ substring$ "" * }    % UTF-8 の句読点は3バイト
         { s }
       if$
     }
@@ -3209,35 +3218,31 @@ FUNCTION {format.hoyakusho}
     { bst.touten.jp }
     { ", " }
       if$
-      bst.hoyakusho.pre.jp * 
+      bst.hoyakusho.pre.jp *
+      % 空でない項目の後にだけ読点を付け，最後の読点は後で除去する．
       jauthor empty$
-    { jkanyaku empty$
-        { "" * }
-        { "xxx" jkanyaku format.names * "監訳" * }
+    'skip$
+    { "xxx" jauthor format.names * "訳" * bst.touten.jp * }
       if$
-    }
-    { "xxx" jauthor format.names * "訳" *
       jkanyaku empty$
-        { "" * }
-        { bst.touten.jp * "xxx" jkanyaku format.names * "監訳" * }
-      if$
-    }
+    'skip$
+    { "xxx" jkanyaku format.names * "監訳" * bst.touten.jp * }
       if$
       jtitle empty$
-    { "" * }
-    { bst.touten.jp format.jtitle * bst.touten.jp * remove.irrelevant.pre.kutoten * }
+    'skip$
+    { format.jtitle * bst.touten.jp * }
       if$
       jpublisher empty$
-    { "" * }
+    'skip$
     { jpublisher * bst.touten.jp * }
       if$
       jyear empty$
-    { "" * }
-    { "" * jyear convert.year.kanji * "年" * bst.touten.jp * }
+    'skip$
+    { jyear convert.year.kanji * "年" * bst.touten.jp * }
       if$
       jnote empty$
-        { "" * }
-        { "" * jnote *}
+    'skip$
+    { jnote * }
       if$
       remove.irrelevant.kutoten bst.hoyakusho.post.jp *
     }
@@ -3356,7 +3361,8 @@ FUNCTION {output.number.index}
 }
 
 FUNCTION {output.bibitem}
-{ bst.harvarditem.off
+{ #0 'last.period.comma :=    % 前の文献の状態を持ち越さない
+  bst.harvarditem.off
     % { before.all 'output.state :=
     %   "" 
     % }
@@ -4349,8 +4355,8 @@ FUNCTION {calc.cyear}
     }
   if$
   duplicate$
-  year 'cyear :=
-  " " year convert.year * field.or.null *
+  year field.or.null 'cyear :=    % year がないエントリーでは空文字列を使う
+  " " year field.or.null convert.year * *
   sortify 'sort.label :=
   % For debug
   iscie.debug #0 = not
@@ -4367,7 +4373,7 @@ FUNCTION {calc.sort.label.abb}
 { sort.name empty$
     { author empty$
     { editor empty$
-       { "" }
+       { "" 's := }    % スタックに残さず，必ず s に代入する
        { editor 's := }
       if$
     }
@@ -4377,7 +4383,7 @@ FUNCTION {calc.sort.label.abb}
     { sort.name 's := }
   if$
   s sort.format.names.abb 't := 
-  t sortify " " * year convert.year * 'sort.label.abb :=
+  t sortify " " * year field.or.null convert.year * 'sort.label.abb :=
   iscie.debug #0 = not
     { "sort.label.abb = ``\texttt{" write$
       sort.label.abb write$
@@ -4691,9 +4697,9 @@ FUNCTION {presort.two}
     %% year をキーとして並べるための設定．
     { is.kanji.entry
     %% 日本語文献
-    { year convert.year * }
+    { year field.or.null convert.year * }
     %% 英語文献
-    { year convert.year * }
+    { year field.or.null convert.year * }
       if$
     }
     'skip$
