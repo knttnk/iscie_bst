@@ -496,12 +496,12 @@ FUNCTION {bst.title.post.jp}
 % book の title 前に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.book.pre}
-{ "" }    % (default)
+{ "\textit{" }    % (default) 標準表記法: 著書名は斜体
 
 % book の title 後に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.book.post}
-{ ", " }       % (default)
+{ "}" }       % (default)
 
 % book の title 前に付ける文字列 (日本語文献用)
 %
@@ -511,7 +511,7 @@ FUNCTION {bst.book.pre.jp}
 % book の title 後に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.book.post.jp}
-{ "，" }    % (default)
+{ "" }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    booktitle
@@ -562,20 +562,20 @@ FUNCTION {bst.journal.post.jp}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    editor 記号
 
-% 複数 editor を表す文字列 (英語文献用)
+% 複数 editor を表す文字列 (英語文献用)．括弧は自動的に付きます．
 %
 FUNCTION {bst.editors}
-{ " (eds.) " }    % (default)
+{ "Eds." }    % (default)
 
 % 一人の editor を表す文字列 (英語文献用)
 %
 FUNCTION {bst.editor}
-{ " (ed.) " }    % (default)
+{ "Ed." }    % (default)
 
 % editor を表す文字列 (日本語文献用)
 %
 FUNCTION {bst.editor.jp}
-{ "（編）" }    % (default)
+{ "編" }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    kanyaku (監訳者)
@@ -609,22 +609,22 @@ FUNCTION {bst.translator.post.jp}
 % edition の前に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.edition.pre}
-{ ", (" }    % (default)
+{ ", " }    % (default)
 
 % edition の後に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.edition.post}
-{ " edition)" }      % (default)
+{ " edition" }      % (default)
 
 % edition の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.edition.pre.jp}
-{ "，（第" }    % (default)
+{ "，第" }    % (default)
 
 % edition の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.edition.post.jp}
-{ "版）" }    % (default)
+{ "版" }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    volume
@@ -678,7 +678,8 @@ FUNCTION {bst.number.post.jp}
 % In (英語文献用)
 %
 FUNCTION {bst.in}
-{ " in " }    % (default)
+{ "" }    % (default) ISCIEの論文では "in" を付けない
+% { "in " }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    page
@@ -766,6 +767,12 @@ FUNCTION {bst.month.post.jp}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    address
+% 出版社の地名 (book などの address) を表示するか否か．標準表記法では「出版社の地
+% 名は入れない」となっている．学位論文と technical report の address は関係なし．
+FUNCTION {bst.hide.publisher.address}
+{ #1 }      % #0 以外 -> 隠す (表示しない) (default)
+% { #0 }    % #0 -> 表示する
+
 % address の前に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.address.pre}
@@ -792,7 +799,7 @@ FUNCTION {bst.address.post.jp}
 % publisher の前に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.publisher.pre}
-{ "" }    % (default)
+{ ", " }    % (default)
 
 % publisher の後に付ける文字列 (英語文献用)
 %
@@ -802,7 +809,7 @@ FUNCTION {bst.publisher.post}
 % publisher の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.publisher.pre.jp}
-{ "" }    % (default)
+{ "，" }    % (default)
 
 % publisher の後に付ける文字列 (日本語文献用)
 %
@@ -906,7 +913,7 @@ FUNCTION {bst.institution.post.jp}
 % howpublished の前に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.howpublished.pre}
-{ " " }       % (default)
+{ "" }       % (default)
 
 % howpublished の後に付ける文字列 (英語文献用)
 %
@@ -916,7 +923,7 @@ FUNCTION {bst.howpublished.post}
 % howpublished の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.howpublished.pre.jp}
-{ "，" }    % (default)
+{ "" }    % (default)
 
 % howpublished の後に付ける文字列 (日本語文献用)
 %
@@ -934,7 +941,7 @@ FUNCTION {bst.show.url}
 % URLの前に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.url.pre}
-{ ", URL: \url{" }    % (default)
+{ "\url{" }    % (default)
 
 % URLの後に付ける文字列 (英語文献用)
 %
@@ -944,7 +951,7 @@ FUNCTION {bst.url.post}
 % URLの前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.url.pre.jp}
-{ "，URL：\url{" }    % (default)
+{ "\url{" }    % (default)
 
 % URLの後に付ける文字列 (日本語文献用)
 %
@@ -991,22 +998,22 @@ FUNCTION {bst.show.doi}
 % DOIの前に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.doi.pre}
-{ ", DOI: \href{http://dx.doi.org/" doi * "}{\urlstyle{rm} \nolinkurl{" * } % (default)
+{ "\url{https://doi.org/" }    % (default)
 
 % DOIの後に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.doi.post}
-{ "}}" }       % (default)
+{ "}" }       % (default)
 
 % DOIの前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.doi.pre.jp}
-{ "，DOI: \href{http://dx.doi.org/" doi * "}{\urlstyle{rm} \nolinkurl{" * } % (default)
+{ "\url{https://doi.org/" }    % (default)
 
 % DOIの後に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.doi.post.jp}
-{ "}}" }       % (default)
+{ "}" }       % (default)
 
 % URL と DOI の表示方法
 %
@@ -1099,17 +1106,17 @@ FUNCTION {bst.note.post.jp}
 % Technical report を表す文字列 (英語文献用)
 %
 FUNCTION {bst.techrep}
-{ " Tech. Rep." }    % (default)
+{ "Technical Report" }    % (default)
 
 % Technical report を表す文字列 (日本語文献用)
 %
 FUNCTION {bst.techrep.jp}
-{ " テクニカル・レポート" }    % (default)
+{ "テクニカル・レポート" }    % (default)
 
 % master thesis を表す文字列 (英語文献用)
 %
 FUNCTION {bst.mthesis}
-{ " Master's thesis" }      % (default)
+{ "Master's thesis" }      % (default)
 
 % master thesis を表す文字列 (日本語文献用)
 %
@@ -1119,7 +1126,7 @@ FUNCTION {bst.mthesis.jp}
 % phd thesis を表す文字列 (英語文献用)
 %
 FUNCTION {bst.phdthesis}
-{ " Ph.D. dissertation" }    % (default)
+{ "Ph.D. dissertation" }    % (default)
 
 % phd thesis を表す文字列 (日本語文献用)
 %
@@ -1619,18 +1626,6 @@ FUNCTION {format.journal}
   if$
 }
 
-%%% book の title の整形。
-FUNCTION {format.book}
-{ title empty$
-    { "" }
-    { is.kanji.entry
-    { bst.book.pre.jp title * bst.book.post.jp * }
-    { bst.book.pre title * bst.book.post * }
-      if$
-    }
-  if$
-}
-
 %%% 以下、author, editor の処理
 
 % 日本語 author 名のときに alphabet が含まれているかどうか判断する関数。含まれ
@@ -2019,6 +2014,14 @@ FUNCTION {format.authors}
   if$
 }
 
+%%% 英語文献の編者を表す文字列 (人数に応じて変える)
+FUNCTION {editor.mark}
+{ editor num.names$ #1 >
+    { bst.editors }
+    { bst.editor }
+  if$
+}
+
 %%% editor の整形
 FUNCTION {format.editors}
 { editor empty$
@@ -2040,19 +2043,17 @@ FUNCTION {format.editors}
     % Yes なら bysame.check に 1 を代入し、bysame を挿入
     { #1 'bysame.check :=
       editor insert.bysame }
-    { editor s remove.ss.period.auth }
+    { s editor format.names 'tempa :=
+      editor check.kanji.str
+        { bst.author.pre.jp tempa * }
+        { bst.author.pre tempa * }
       if$
-      editor num.names$ #1 >
-        { editor check.kanji.str
-            { bst.editor.jp * }
-            { bst.editors * }
-          if$
-        }
-        { editor check.kanji.str
-            { bst.editor.jp * }
-            { bst.editor * }
-          if$
-        }
+    }
+      if$
+      % 「名前 (Eds.): 」「名前（編）：」の順に付ける．
+      editor check.kanji.str
+    { "（" * bst.editor.jp * "）" * bst.author.post.jp * }
+    { " (" * editor.mark * ")" * bst.author.post * }
       if$
     }
   if$
@@ -2099,18 +2100,25 @@ FUNCTION {format.editors.alt}
 FUNCTION {format.editors.x}
 { editor empty$
     { "" }
-    { "xxx" editor format.names 
-      editor num.names$ #1 >
-    { editor check.kanji.str
-        { bst.editor.jp * }
-        { bst.editors * }
+    { is.kanji.entry
+    { "（" "xxx" editor format.names *
+      "（" * bst.editor.jp * "））" * }
+    { " (" "xxx" editor format.names * ", " * editor.mark * ")" * }
       if$
     }
-    { editor check.kanji.str
-        { bst.editor.jp * }
-        { bst.editor * }
-      if$
-    }
+  if$
+}
+
+%%% 題名の最後のピリオド（句点）を除去する関数．後に「;」などが付くため．
+FUNCTION {remove.title.period}
+{ 's :=
+  s #-1 #1 substring$ "." =
+  s #-1 #2 substring$ ".." = not and
+    { s #-2 global.max$ substring$ }
+    { s #-1 #3 substring$ "。" =
+      s #-1 #3 substring$ "．" = or
+        { s #-4 global.max$ substring$ }    % UTF-8 の句読点は3バイト
+        { s }
       if$
     }
   if$
@@ -2210,8 +2218,8 @@ FUNCTION {remove.irrelevant.pre.kutoten}
 %%% title の整形
 FUNCTION {format.title.sub}
 { bst.title.lower.case #0 =
-     { bst.title.pre title * bst.title.post * }
-     { bst.title.pre title "t" change.case$ * bst.title.post * }
+     { bst.title.pre title remove.title.period * bst.title.post * }
+     { bst.title.pre title remove.title.period "t" change.case$ * bst.title.post * }
   if$
 }
 
@@ -2220,9 +2228,27 @@ FUNCTION {format.title}
   bst.hide.title #0 = not or
     { "" }
     { is.kanji.entry
-      { bst.title.pre.jp title * bst.title.post.jp * }
+      { bst.title.pre.jp title remove.title.period * bst.title.post.jp * }
       { format.title.sub remove.irrelevant.period.comma }
      if$
+    }
+  if$
+}
+
+%%% book の title の整形。
+FUNCTION {format.book}
+{ title empty$
+    { "" }
+    { is.kanji.entry
+    { bst.book.pre.jp title remove.title.period * bst.book.post.jp * }
+    { bst.book.pre
+      % 「Proc. of ... Conf.」のような略語のピリオドは残す．
+      type$ "proceedings" =
+        { title }
+        { title remove.title.period }
+      if$
+      * bst.book.post * }
+      if$
     }
   if$
 }
@@ -2232,18 +2258,6 @@ FUNCTION {format.jtitle}
 { jtitle empty$
     { "" }
     { bst.book.pre.jp jtitle * bst.book.post.jp * }
-  if$
-}
-
-%%% misc の title の処理
-FUNCTION {format.misc.title}
-{ title empty$
-    { "" }
-    { is.kanji.entry
-      { bst.title.pre.jp title * bst.title.post.jp * }
-      { bst.title.pre title * bst.title.post * }
-     if$
-    }
   if$
 }
 
@@ -2480,14 +2494,7 @@ FUNCTION {format.year}
 %     }
 %   if$
 % }
-FUNCTION {format.book.pages}
-{ pages empty$
-    { "" }
-    { bst.pages.pre pages * bst.pages.post * }
-  if$
-}
-
-%%% 10文字以下なら前に tie を付ける．
+%%% 10文字以下なら前に tie を付ける．その前の文字列 (bst.pages.pre など) との連結も行う．
 FUNCTION {tie.or.space.connect}
 { duplicate$ text.length$ #11 <
     { "~" }
@@ -2559,7 +2566,7 @@ FUNCTION {format.number.series}
         { is.kanji.entry
         { bst.series.pre.jp series convert.num * bst.series.post.jp *
           bst.number.pre.jp * number convert.num * bst.number.post.jp * }
-        { bst.in bst.series.pre * series * bst.series.post *
+        { bst.series.pre series * bst.series.post *
           bst.number.pre * number * bst.number.post * }
           if$
         }
@@ -2621,9 +2628,25 @@ FUNCTION {eng.ord}
    if$
 }
 
+% edition が「3」「3rd」「3rd ed.」「3rd edition」のような単純な数字か判断する．
+% 「2nd revised」のように他の情報があるときは 0 を返す．
+FUNCTION {edition.is.simple}
+{ edition extract.num text.length$ 'len :=
+  edition "l" change.case$ len #1 + global.max$ substring$ 't :=
+  t #1 #2 substring$ 'tt :=
+  tt "st" = tt "nd" = or tt "rd" = or tt "th" = or
+    { t #3 global.max$ substring$ 't := }
+    'skip$
+  if$
+  t "" = t " ed" = or t " ed." = or t " edition" = or
+}
+
 % edition entry の first, second 等を 1st, 2nd に変換する (from jfm.bst)。
 FUNCTION {convert.edition}
-{ edition extract.num "l" change.case$ 's :=
+{ edition.is.simple
+    { edition extract.num "l" change.case$ 's := }
+    { edition "l" change.case$ 's := }
+  if$
   s "first" = s "1" = or
     { bst.first }
     { s "second" = s "2" = or
@@ -2634,7 +2657,7 @@ FUNCTION {convert.edition}
         { bst.fourth }
         { s "fifth" = s "5" = or
             { bst.fifth }
-            { s #1 #1 substring$ is.num
+            { s #1 #1 substring$ is.num edition.is.simple and
             { s eng.ord }
             { edition }
               if$
@@ -2762,10 +2785,17 @@ FUNCTION {format.edition}
 { edition empty$
     { "" }
     { is.kanji.entry
-    { bst.edition.pre.jp edition convert.num * bst.edition.post.jp * }
-    { output.state mid.sentence =
-        { bst.edition.pre convert.edition "l" change.case$ * bst.edition.post * }
-        { bst.edition.pre convert.edition "t" change.case$ * bst.edition.post * }
+    { edition #1 #1 substring$ is.num
+        { bst.edition.pre.jp edition extract.num convert.num * bst.edition.post.jp * }
+        % 「改訂版」のように数字で始まらないときはそのまま表示する．
+        { bst.touten.jp edition * }
+      if$
+    }
+    { convert.edition 'tempa :=
+      tempa "l" change.case$ #-1 #7 substring$ "edition" =
+      tempa "l" change.case$ #-1 #3 substring$ "ed." = or
+        { bst.edition.pre tempa * }
+        { bst.edition.pre tempa "l" change.case$ * bst.edition.post * }
       if$
     }
       if$
@@ -2841,11 +2871,21 @@ FUNCTION {format.pages}
 { pages empty$
     { "" }
     { pages multi.page.check
-        { bst.pages.pre pages n.dashify tie.or.space.connect * bst.pages.post }
-        { bst.page.pre pages tie.or.space.connect * bst.page.post }
+        { bst.pages.pre pages n.dashify tie.or.space.connect bst.pages.post * }
+        { pages #1 #1 substring$ is.num
+            { bst.page.pre pages tie.or.space.connect bst.page.post * }
+            % e38864 のような論文番号には p. を付けない．
+            { ", " pages * }
+          if$
+        }
       if$
     }
   if$
+}
+
+%%% book の page の処理
+FUNCTION {format.book.pages}
+{ format.pages
 }
 
 %%% number を整形
@@ -2943,13 +2983,13 @@ FUNCTION {format.vol.num.pages}
 FUNCTION {format.chapter}
 { chapter empty$
     { "" }
-    { type empty$
+    { type empty$ type$ "techreport" = or    % techreport の type は報告書の種別
     % { is.kanji.entry  % jecon.bst では日本語と英語で区別していた
     %     { bst.chapter.pre.jp chapter convert.num * bst.chapter.post.jp * }
     %     { bst.chapter.pre chapter tie.or.space.connect * bst.chapter.post }
     %   if$
     % }
-    { bst.chapter.pre chapter tie.or.space.connect * bst.chapter.post }
+    { bst.chapter.pre chapter tie.or.space.connect bst.chapter.post * }
     { is.kanji.entry
         { bst.touten.jp * type " " * chapter convert.num * }
         { ", " * type " " * chapter * }
@@ -2980,18 +3020,11 @@ FUNCTION {format.chapter.pages}
 FUNCTION {format.in.ed.booktitle}
 { booktitle empty$
     { "" }
-    { editor empty$
     { is.kanji.entry
-        { format.btitle remove.pre.comma.period }
-        { bst.in format.btitle * }
+    { format.btitle remove.pre.comma.period }
+    { bst.in format.btitle * }
       if$
-    }
-    { is.kanji.entry
-        { format.editors.x "" * format.btitle * }
-        { bst.in format.editors.x * " " * format.btitle * }
-      if$
-    }
-      if$
+      format.editors.x *
     }
   if$
 }
@@ -3061,6 +3094,26 @@ FUNCTION {format.organization}
   if$
 }
 
+%%% 出版社の地名の整形。
+FUNCTION {format.publisher.address}
+{ bst.hide.publisher.address
+    { "" }
+    { format.address }
+  if$
+}
+
+%%% 著者の代わりに表示する organization の整形。
+FUNCTION {format.organization.author}
+{ organization empty$
+    { "" }
+    { is.kanji.entry
+    { bst.author.pre.jp organization * bst.author.post.jp * }
+    { bst.author.pre organization * bst.author.post * }
+      if$
+    }
+  if$
+}
+
 %% publisher と address を出力する関数
 FUNCTION {output.publisher.address}
 { address empty$
@@ -3068,8 +3121,8 @@ FUNCTION {output.publisher.address}
     % 日本語、英語で publisher と address の順序が逆
     { is.kanji.entry
     { format.publisher "publisher" output.check.nocomma
-      format.address output.nocomma }
-    { format.address output.nocomma
+      format.publisher.address output.nocomma }
+    { format.publisher.address output.nocomma
       format.publisher "publisher" output.check.nocomma }
       if$
     }
@@ -3101,12 +3154,12 @@ FUNCTION {output.address.organization.publisher}
     %% organization is empty
     { publisher empty$
         %% publisher is empty
-        { format.address output.nocomma }
+        { format.publisher.address output.nocomma }
         %% publisher is not empty
         { is.kanji.entry
         { format.publisher "publisher" output.check.nocomma
-          format.address output.nocomma }
-        { format.address output.nocomma
+          format.publisher.address output.nocomma }
+        { format.publisher.address output.nocomma
           format.publisher "publisher" output.check.nocomma }
           if$
         }
@@ -3116,14 +3169,14 @@ FUNCTION {output.address.organization.publisher}
     { publisher empty$
         %% publisher is empty
         { format.organization "organization" output.check.nocomma
-          format.address output.nocomma }
+          format.publisher.address output.nocomma }
         %% publisher is not empty
         { is.kanji.entry
         { format.organization "organization" output.check.nocomma
           format.publisher "publisher" output.check.nocomma
-          format.address output.nocomma }
+          format.publisher.address output.nocomma }
         { format.organization "organization" output.check.nocomma
-          format.address output.nocomma
+          format.publisher.address output.nocomma
           format.publisher "publisher" output.check.nocomma }
           if$
         }
@@ -3148,17 +3201,22 @@ FUNCTION {empty.misc.check}
 FUNCTION {format.thesis.type}
 { type empty$
     'skip$
-    { pop$ " " type * }
+    { pop$ type }
   if$
 }
 
 FUNCTION {format.tr.number}
 { type empty$
-    { "Technical Report" }
-    { " " type * }
+    { is.kanji.entry
+    { bst.techrep.jp }
+    { bst.techrep }
+      if$
+    }
+    { type }
   if$
   number empty$
-    { "t" change.case$ }
+  bst.hide.number #0 = not or
+    'skip$
     { number tie.or.space.connect }
   if$
 }
@@ -3249,34 +3307,36 @@ FUNCTION {format.hoyakusho}
   if$
 }
 
-FUNCTION {format.url}
+%%% URL を表示するか判断する関数
+FUNCTION {url.is.shown}
 { url empty$
-    { "" }
+    { #0 }
     { type$ "online" = bst.show.url or
-    { is.kanji.entry
-        { bst.url.pre.jp url * bst.url.post.jp *
-        access empty$
-            { "" * }
-            { bst.access.pre.jp * access * bst.access.post.jp * }
-        if$
-        }
-        { bst.url.pre url * bst.url.post *
-        access empty$
-            { "" * }
-            { bst.access.pre * access * bst.access.post * }
-        if$
-        }
-      if$
-    }
-    { "" }
-      if$
+      % DOI だけを表示するケースを除く
+      doi empty$ bst.show.doi not or bst.url.doi #2 = not or and
     }
   if$
 }
 
-FUNCTION {format.doi}
+%%% DOI を表示するか判断する関数
+FUNCTION {doi.is.shown}
 { doi empty$ bst.show.doi not or
-    { "" }
+    { #0 }
+    { url.is.shown not bst.url.doi #1 = not or }
+  if$
+}
+
+FUNCTION {format.url}
+{ is.kanji.entry
+    { bst.url.pre.jp url * bst.url.post.jp * }
+    { bst.url.pre url * bst.url.post * }
+  if$
+}
+
+FUNCTION {format.doi}
+{ % doi が URL の形で書かれているときは，そのまま使う．
+  doi #1 #4 substring$ "http" =
+    { "\url{" doi * "}" * }
     { is.kanji.entry
     { bst.doi.pre.jp doi * bst.doi.post.jp * }
     { bst.doi.pre doi * bst.doi.post * }
@@ -3285,22 +3345,71 @@ FUNCTION {format.doi}
   if$
 }
 
+FUNCTION {comma.by.lang}
+{ is.kanji.entry
+    { bst.touten.jp }
+    { ", " }
+  if$
+}
+
+%%% URL と DOI を表示する．howpublished があるときは，その後に区切りを付ける．
 FUNCTION {format.url.doi}
-{ url empty$
-    { format.doi }
-    { doi empty$
-    { format.url }
-    { bst.url.doi #0 =
-        { format.url output.nocomma
-          format.doi }
-        { bst.url.doi #1 =
-        { format.url } 
-        { format.doi }
-          if$
-        }
+{ howpublished empty$
+    { "" }
+    { url.is.shown doi.is.shown or
+    'comma.by.lang
+    { "" }
       if$
     }
+  if$
+  url.is.shown
+    { format.url *
+      doi.is.shown
+    { comma.by.lang * }
+    'skip$
       if$
+    }
+    'skip$
+  if$
+  doi.is.shown
+    { format.doi * }
+    'skip$
+  if$
+}
+
+%%% URL にアクセスした日付．発行年の後に表示する．
+FUNCTION {format.access}
+{ access empty$ url.is.shown not or
+    { "" }
+    { is.kanji.entry
+    { bst.access.pre.jp access * bst.access.post.jp * }
+    { bst.access.pre access * bst.access.post * }
+      if$
+    }
+  if$
+}
+
+%%% misc、online、booklet、unpublished の title の処理．後に続く項目がないときは「;」を付けない．
+FUNCTION {format.misc.title}
+{ title empty$
+    { "" }
+    { type$ "unpublished" =
+    { #1 }
+    { howpublished empty$
+      type$ "booklet" =
+        { address empty$ }
+        { url.is.shown doi.is.shown or not }
+      if$
+      and
+    }
+      if$
+      'int :=
+      is.kanji.entry
+      { bst.title.pre.jp title remove.title.period *
+    int { "" } { bst.title.post.jp } if$ * }
+      { bst.title.pre title remove.title.period *
+    int { "" } { bst.title.post } if$ * }
+     if$
     }
   if$
 }
@@ -3454,11 +3563,10 @@ FUNCTION {book}
   format.book "title" output.check.nocomma
 
   format.translator output.nocomma
+  format.edition output.nocomma
   format.bvolume output.nocomma
   format.number.series output.nocomma
   output.publisher.address
-
-  format.edition output.nocomma
   format.book.pages output.nocomma
 
   bst.year.position #0 = not
@@ -3477,10 +3585,20 @@ FUNCTION {book}
 FUNCTION {booklet}
 { output.bibitem
   format.authors output.nocomma
-  format.year output.nocomma
+  bst.year.position #0 =
+    { format.year output.nocomma }
+    'skip$
+  if$
   format.misc.title "title" output.check.nocomma
   format.howpublished output.nocomma
-  format.address output.nocomma
+  howpublished empty$
+    { format.address remove.pre.comma.period output.nocomma }
+    { format.address output.nocomma }
+  if$
+  bst.year.position #0 = not
+    { format.year output.nocomma }
+    'skip$
+  if$
 
   % format.url.doi output.nocomma  % ISCIEでは DOI は出力しない
 
@@ -3506,9 +3624,9 @@ FUNCTION {inbook}
   format.edition output.nocomma
 
   format.bvolume output.nocomma
-  format.chapter.pages "chapter and pages" output.check.nocomma
   format.number.series output.nocomma
   output.publisher.address
+  format.chapter.pages "chapter and pages" output.check.nocomma
 
   bst.year.position #0 = not
     { format.year "year" output.check.nocomma }
@@ -3533,10 +3651,11 @@ FUNCTION {incollection}
   format.title "title" output.check.nocomma
 
   format.in.ed.booktitle "booktitle" output.check.nocomma
-  format.bvolume output.nocomma
   format.edition output.nocomma
-  format.chapter.pages output.nocomma
+  format.bvolume output.nocomma
+  format.number.series output.nocomma
   output.address.organization.publisher
+  format.chapter.pages output.nocomma
 
   bst.year.position #0 = not
     { format.year "year" output.check.nocomma }
@@ -3589,9 +3708,7 @@ FUNCTION {manual}
   author empty$
     { organization empty$
     'skip$
-    { organization output.nonnull.nocomma
-      address output.nocomma
-    }
+    { format.organization.author output.nonnull.nocomma }
       if$
     }
     { format.authors output.nonnull.nocomma }
@@ -3602,16 +3719,15 @@ FUNCTION {manual}
   if$
   format.book "title" output.check.nocomma
   author empty$
-    { organization empty$
-    { format.address new.block.check
-      format.address output.nocomma
-    }
-    'skip$
+    { format.edition output.nocomma
+      publisher empty$
+    { format.publisher.address output.nocomma }
+    { output.publisher.address }
       if$
     }
-    { output.address.organization.publisher }
+    { format.edition output.nocomma
+      output.address.organization.publisher }
   if$
-  format.edition output.nocomma
 
   bst.year.position #0 = not
     { format.year "year" output.check.nocomma }
@@ -3663,12 +3779,13 @@ FUNCTION {misc}
 
   remove.irrelevant.kutoten
 
+  format.url.doi output.nocomma
+
   bst.year.position #0 = not
     { format.date output.nocomma }
     { format.month output.nocomma }
   if$
-
-  format.url.doi output.nocomma
+  format.access output.nocomma
 
   format.note output.nocomma
   fin.entry
@@ -3689,12 +3806,13 @@ FUNCTION {online}
 
   remove.irrelevant.kutoten
 
+  format.url.doi output.nocomma
+
   bst.year.position #0 = not
     { format.date output.nocomma }
     { format.month output.nocomma }
   if$
-
-  format.url.doi output.nocomma
+  format.access output.nocomma
 
   format.note output.nocomma
   fin.entry
@@ -3735,14 +3853,17 @@ FUNCTION {phdthesis}
 FUNCTION {proceedings}
 { output.bibitem
   editor empty$
-    { organization output.nocomma }
+    'skip$    % organization は題名の後に表示する
     { format.editors output.nonnull.nocomma }
   if$
   bst.year.position #0 =
     { format.year "year" output.check.nocomma }
     'skip$
   if$
-  format.btitle remove.pre.comma.period "title" output.check.nocomma
+  title empty$
+    { format.btitle "title" output.check.nocomma }
+    { format.book output.nonnull.nocomma }
+  if$
   format.bvolume output.nocomma
   format.number.series output.nocomma
   output.address.organization.publisher
@@ -3793,7 +3914,7 @@ FUNCTION {unpublished}
     { format.year "year" output.check.nocomma }
     'skip$
   if$
-  format.title "title" output.check.nocomma
+  format.misc.title "title" output.check.nocomma
 
   bst.year.position #0 = not
     { format.date remove.pre.comma.period output.nocomma }
