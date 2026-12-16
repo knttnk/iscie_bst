@@ -228,3 +228,9 @@ J.~Smith: Title; US1234567B1 (2001)
 
 [patent-howpublished]
 山田: 題目; 特許第1234567号 (2001)
+
+[period-comma]
+J.~Smith: \textit{Title}, Wiley Inc., pp.~10--20 (2001)
+
+[period-comma-ja]
+山田: 書名, ABC Inc., pp.~10--20 (2001)

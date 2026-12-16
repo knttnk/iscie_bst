@@ -1373,19 +1373,15 @@ FUNCTION {add.kanji.period.x}
   if$
 }
 
-%%% 最後の文字が period or comma かどうかを判定。 period or comma の場合には
-%%% last.period.comma に非ゼロを代入する。 
+%%% 最後の文字が comma かどうかを判定。 comma の場合には last.period.comma に非ゼロ
+%%% を代入する。「Inc.」のような略語のピリオドの後では、次の comma を残す。
 INTEGERS { comma.period.a.p comma.period.b.p }
 STRINGS { pc }
 FUNCTION {period.comma.a.p}
 { 'pc :=
-  pc #-1 #1 substring$ "." = 
-  pc #-1 #1 substring$ "," = or
-  pc #-1 #2 substring$ ". " = or
+  pc #-1 #1 substring$ "," =
   pc #-1 #2 substring$ ", " = or
-  pc #-1 #2 substring$ ".'" = or
   pc #-1 #2 substring$ ",'" = or
-  pc #-1 #3 substring$ ".''" = or
   pc #-1 #3 substring$ ",''" = or
     { #1 'comma.period.a.p := }
     { #0 'comma.period.a.p := }
@@ -1395,11 +1391,8 @@ FUNCTION {period.comma.a.p}
 FUNCTION {period.comma.b.p}
 { 'pc :=
   bst.pbibtex.version #2 =
-    { pc #-1 #3 substring$ ".' " =
-      pc #-1 #3 substring$ ",' " = or
-      pc #-1 #4 substring$ ".'' " = or
+    { pc #-1 #3 substring$ ",' " =
       pc #-1 #4 substring$ ",'' " = or
-      pc #-1 #2 substring$ ".~" = or
       pc #-1 #2 substring$ ",~" = or
       pc #-1 #1 substring$ "。" = or
       pc #-1 #1 substring$ "．" = or
@@ -1409,11 +1402,8 @@ FUNCTION {period.comma.b.p}
     { #0 'comma.period.b.p := }
       if$
     }
-    { pc #-1 #3 substring$ ".' " =
-      pc #-1 #3 substring$ ",' " = or
-      pc #-1 #4 substring$ ".'' " = or
+    { pc #-1 #3 substring$ ",' " =
       pc #-1 #4 substring$ ",'' " = or
-      pc #-1 #2 substring$ ".~" = or
       pc #-1 #2 substring$ ",~" = or
       pc #-1 #3 substring$ "。" = or
       pc #-1 #3 substring$ "．" = or
