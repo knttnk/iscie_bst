@@ -229,6 +229,24 @@ J.~Smith: Title; US1234567B1 (2001)
 [patent-howpublished]
 山田: 題目; 特許第1234567号 (2001)
 
+[ieee]
+J.~Smith: Title; \textit{IEEE Trans. Autom. Control}, Vol.~1 (2001)
+
+[ieee-braces]
+J.~Smith: Title; \textit{IEEE Trans. Neural Netw. Learn. Syst.}, Vol.~1 (2001)
+
+[ieee-ampersand]
+J.~Smith: Title; \textit{IEEE Robot. Autom. Mag.}, Vol.~1 (2001)
+
+[ieee-part]
+J.~Smith: Title; \textit{IEEE Trans. Syst., Man, Cybern. B, Cybern.}, Vol.~1 (2001)
+
+[ieee-abbreviated]
+J.~Smith: Title; \textit{IEEE Trans. Automat. Contr.}, Vol.~1 (2001)
+
+[ieee-ja]
+山田: 題目; IEEE Trans. Robot., Vol.~1 (2001)
+
 [period-comma]
 J.~Smith: \textit{Title}, Wiley Inc., pp.~10--20 (2001)
 

@@ -97,6 +97,14 @@
 @patent{patent-ja-country, author={山田, 太郎}, title={題目}, number={1234567}, nationality={米国}, year={2001}}
 @patent{patent-howpublished, author={山田, 太郎}, title={題目}, howpublished={特許第1234567号}, year={2001}}
 
+% --- 雑誌名の略語（書き方が違っても，IEEE の雑誌は略語になる）
+@article{ieee, author={Smith, John}, title={Title}, journal={IEEE Transactions on Automatic Control}, volume={1}, year={2001}}
+@article{ieee-braces, author={Smith, John}, title={Title}, journal={{IEEE} transactions on neural networks and learning systems}, volume={1}, year={2001}}
+@article{ieee-ampersand, author={Smith, John}, title={Title}, journal={IEEE Robotics \& Automation Magazine}, volume={1}, year={2001}}
+@article{ieee-part, author={Smith, John}, title={Title}, journal={IEEE Transactions on Systems, Man, and Cybernetics, Part B (Cybernetics)}, volume={1}, year={2001}}
+@article{ieee-abbreviated, author={Smith, John}, title={Title}, journal={IEEE Trans. Automat. Contr.}, volume={1}, year={2001}}
+@article{ieee-ja, author={山田, 太郎}, title={題目}, journal={IEEE Transactions on Robotics}, volume={1}, year={2001}}
+
 % --- ピリオドで終わる略語の後にもカンマを付ける
 @book{period-comma, author={Smith, John}, title={Title}, publisher={Wiley Inc.}, pages={10--20}, year={2001}}
 @book{period-comma-ja, author={山田, 太郎}, title={書名}, publisher={ABC Inc.}, pages={10--20}, year={2001}}

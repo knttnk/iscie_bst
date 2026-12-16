@@ -536,6 +536,16 @@ FUNCTION {bst.btitle.post.jp}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    journal name
 
+% IEEE の雑誌名を，IEEE が定める略語にするか（学会の標準表記法では，略語で書くことになっ
+% ている）．
+%   IEEE Transactions on Automatic Control -> IEEE Trans. Autom. Control
+%
+% 対応表は，後の方にある abbrev.journal の関数にある．雑誌の追加や，略語の変更もそこで
+% できる．
+FUNCTION {bst.abbrev.journal}
+{ #1 }      % 略語にする (default)
+% { #0 }    % .bib に書かれたままにする
+
 % journal name の前に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.journal.pre}
@@ -1626,13 +1636,346 @@ FUNCTION {format.btitle}
   if$
 }
 
+%%% 雑誌名の略語．
+%
+% 照合のために，雑誌名を小文字にし，記号を除く（「-」は空白，「&」は and にする）．
+STRINGS { journal.rest journal.key journal.char journal.abbrev }
+FUNCTION {set.journal.key}
+{ 'journal.rest :=
+  "" 'journal.key :=
+  { journal.rest empty$ not }
+    { journal.rest #1 #1 substring$ 'journal.char :=
+      journal.rest #2 global.max$ substring$ 'journal.rest :=
+      journal.char "-" =
+    { " " 'journal.char := }
+    'skip$
+      if$
+      journal.char "&" =
+    { "and" 'journal.char := }
+    'skip$
+      if$
+      journal.char "{" = journal.char "}" = or journal.char "\" = or
+      journal.char "," = or journal.char ":" = or
+      journal.char "(" = or journal.char ")" = or
+      journal.char " " = journal.key #-1 #1 substring$ " " = and or
+    'skip$
+    { journal.key journal.char * 'journal.key := }
+      if$
+    }
+  while$
+  journal.key "l" change.case$ 'journal.key :=
+}
+
+% <雑誌名> <略語> abbrev
+FUNCTION {abbrev}
+{ 'ss :=
+  journal.key =
+    { ss 'journal.abbrev := }
+    'skip$
+  if$
+}
+
+% 雑誌を追加するときは，同じ形の行を加える．雑誌名は，小文字で，記号を除いて書く
+% （「-」は空白，「&」は and にする）．
+%
+% 略語は，IEEEtran に付属の IEEEabrv.bib (ver. 1.14) に合わせ，その後に創刊された雑誌など
+% を加えた．
+FUNCTION {abbrev.journal}
+{ bst.abbrev.journal #0 = journal is.kanji.str$ or
+    { journal }
+    { journal 'journal.abbrev :=
+      journal set.journal.key
+      "ieee aerospace and electronics systems magazine" "IEEE Aerosp. Electron. Syst. Mag." abbrev
+      "ieee annals of the history of computing" "IEEE Ann. Hist. Comput." abbrev
+      "ieee antennas and propagation magazine" "IEEE Antennas Propag. Mag." abbrev
+      "ieee antennas and wireless propagation letters" "IEEE Antennas Wireless Propag. Lett." abbrev
+      "ieee assp magazine" "IEEE ASSP Mag." abbrev
+      "ieee circuits and devices magazine" "IEEE Circuits Devices Mag." abbrev
+      "ieee circuits and systems magazine" "IEEE Circuits Syst. Mag." abbrev
+      "ieee communications letters" "IEEE Commun. Lett." abbrev
+      "ieee communications magazine" "IEEE Commun. Mag." abbrev
+      "ieee communications surveys and tutorials" "IEEE Commun. Surveys Tuts." abbrev
+      "ieee computational intelligence magazine" "IEEE Comput. Intell. Mag." abbrev
+      "ieee computer architecture letters" "IEEE Comput. Archit. Lett." abbrev
+      "ieee computer graphics and applications" "IEEE Comput. Graph. Appl." abbrev
+      "ieee computing in science and engineering" "IEEE Comput. Sci. Eng." abbrev
+      "ieee control systems" "IEEE Control Syst." abbrev
+      "ieee control systems letters" "IEEE Control Syst. Lett." abbrev
+      "ieee control systems magazine" "IEEE Control Syst. Mag." abbrev
+      "ieee design and test" "IEEE Des. Test" abbrev
+      "ieee design and test of computers" "IEEE Des. Test. Comput." abbrev
+      "ieee electrical insulation magazine" "IEEE Electr. Insul. Mag." abbrev
+      "ieee electrification magazine" "IEEE Electrific. Mag." abbrev
+      "ieee electromagnetic compatibility magazine" "IEEE Electromagn. Compat." abbrev
+      "ieee electron device letters" "IEEE Electron Device Lett." abbrev
+      "ieee electrotechnology review" "IEEE ElectroTechnol. Rev." abbrev
+      "ieee embedded systems letters" "IEEE Embedded Syst. Lett." abbrev
+      "ieee engineering in medicine and biology magazine" "IEEE Eng. Med. Biol. Mag." abbrev
+      "ieee engineering management review" "IEEE Eng. Manag. Rev." abbrev
+      "ieee geoscience and remote sensing letters" "IEEE Geosci. Remote Sens. Lett." abbrev
+      "ieee geoscience and remote sensing magazine" "IEEE Geosci. Remote Sens. Mag." abbrev
+      "ieee industrial electronics magazine" "IEEE Ind. Electron. Mag." abbrev
+      "ieee industry applications magazine" "IEEE Ind. Appl. Mag." abbrev
+      "ieee instrumentation and measurement magazine" "IEEE Instrum. Meas. Mag." abbrev
+      "ieee intelligent systems" "IEEE Intell. Syst." abbrev
+      "ieee intelligent transportation systems magazine" "IEEE Intell. Transp. Syst. Mag." abbrev
+      "ieee internet computing" "IEEE Internet Comput." abbrev
+      "ieee internet of things journal" "IEEE Internet Things J." abbrev
+      "ieee it professional" "IEEE IT Prof." abbrev
+      "ieee journal of biomedical and health informatics" "IEEE J. Biomed. Health Inform." abbrev
+      "ieee journal of emerging and selected topics in industrial electronics"
+        "IEEE J. Emerg. Sel. Topics Ind. Electron." abbrev
+      "ieee journal of emerging and selected topics in power electronics"
+        "IEEE J. Emerg. Sel. Topics Power Electron." abbrev
+      "ieee journal of oceanic engineering" "IEEE J. Ocean. Eng." abbrev
+      "ieee journal of optical communications and networking" "IEEE J. Opt. Commun. Netw." abbrev
+      "ieee journal of photovoltaics" "IEEE J. Photovolt." abbrev
+      "ieee journal of product safety engineering" "IEEE J. Product Safety Eng." abbrev
+      "ieee journal of quantum electronics" "IEEE J. Quantum Electron." abbrev
+      "ieee journal of radio frequency identification" "IEEE J. Radio Freq. Identif." abbrev
+      "ieee journal of robotics and automation" "IEEE J. Robot. Autom." abbrev
+      "ieee journal of selected topics in applied earth observations and remote sensing"
+        "IEEE J. Sel. Topics Appl. Earth Observ. Remote Sens." abbrev
+      "ieee journal of selected topics in quantum electronics" "IEEE J. Sel. Topics Quantum Electron." abbrev
+      "ieee journal of selected topics in signal processing" "IEEE J. Sel. Topics Signal Process." abbrev
+      "ieee journal of solid state circuits" "IEEE J. Solid-State Circuits" abbrev
+      "ieee journal of the electron devices society" "IEEE J. Electron Devices Soc." abbrev
+      "ieee journal of translational engineering in health and medicine" "IEEE J. Transl. Eng. Health Med." abbrev
+      "ieee journal on emerging and selected topics in circuits and systems"
+        "IEEE J. Emerg. Sel. Topics Circuits Syst." abbrev
+      "ieee journal on exploratory solid state computational devices and circuits"
+        "IEEE J. Explor. Solid-State Computat. Devices Circuits" abbrev
+      "ieee journal on multiscale and multiphysics computational techniques"
+        "IEEE J. Multiscale and Multiphys. Comput. Techn." abbrev
+      "ieee journal on selected areas in communications" "IEEE J. Sel. Areas Commun." abbrev
+      "ieee journal on selected areas in information theory" "IEEE J. Sel. Areas Inf. Theory" abbrev
+      "ieee journal on technology in computer aided design" "IEEE J. Technol. Comput. Aided Design" abbrev
+      "ieee magnetics letters" "IEEE Magn. Lett." abbrev
+      "ieee microwave and guided wave letters" "IEEE Microw. Guided Wave Lett." abbrev
+      "ieee microwave and wireless components letters" "IEEE Microw. Wireless Compon. Lett." abbrev
+      "ieee microwave and wireless technology letters" "IEEE Microw. Wireless Technol. Lett." abbrev
+      "ieee microwave magazine" "IEEE Microw. Mag." abbrev
+      "ieee nanotechnology magazine" "IEEE Nanotechnol. Mag." abbrev
+      "ieee network" "IEEE Netw." abbrev
+      "ieee networking letters" "IEEE Netw. Lett." abbrev
+      "ieee open access journal of power and energy" "IEEE Open Access J. Power Energy" abbrev
+      "ieee open journal of antennas and propagation" "IEEE Open J. Antennas Propag." abbrev
+      "ieee open journal of circuits and systems" "IEEE Open J. Circuits Syst." abbrev
+      "ieee open journal of control systems" "IEEE Open J. Control Syst." abbrev
+      "ieee open journal of intelligent transportation systems" "IEEE Open J. Intell. Transp. Syst." abbrev
+      "ieee open journal of power electronics" "IEEE Open J. Power Electron." abbrev
+      "ieee open journal of signal processing" "IEEE Open J. Signal Process." abbrev
+      "ieee open journal of the communications society" "IEEE Open J. Commun. Soc." abbrev
+      "ieee open journal of the computer society" "IEEE Open J. Comput. Soc." abbrev
+      "ieee open journal of the industrial electronics society" "IEEE Open J. Ind. Electron. Soc." abbrev
+      "ieee open journal of vehicular technology" "IEEE Open J. Veh. Technol." abbrev
+      "ieee pervasive computing" "IEEE Pervasive Comput." abbrev
+      "ieee photonics journal" "IEEE Photon. J." abbrev
+      "ieee photonics technology letters" "IEEE Photon. Technol. Lett." abbrev
+      "ieee power and energy magazine" "IEEE Power Energy Mag." abbrev
+      "ieee power and energy technology systems journal" "IEEE Power Energy Technol. Syst. J." abbrev
+      "ieee power electronics letters" "IEEE Power Electron. Lett." abbrev
+      "ieee power electronics magazine" "IEEE Power Electron. Mag." abbrev
+      "ieee power engineering review" "IEEE Power Eng. Rev." abbrev
+      "ieee reviews in biomedical engineering" "IEEE Rev. Biomed. Eng." abbrev
+      "ieee robotics and automation letters" "IEEE Robot. Autom. Lett." abbrev
+      "ieee robotics and automation magazine" "IEEE Robot. Autom. Mag." abbrev
+      "ieee security and privacy" "IEEE Security Privacy" abbrev
+      "ieee sensors journal" "IEEE Sensors J." abbrev
+      "ieee sensors letters" "IEEE Sens. Lett." abbrev
+      "ieee signal processing letters" "IEEE Signal Process. Lett." abbrev
+      "ieee signal processing magazine" "IEEE Signal Process. Mag." abbrev
+      "ieee software" "IEEE Softw." abbrev
+      "ieee solid state circuits letters" "IEEE Solid-State Circuits Lett." abbrev
+      "ieee solid state circuits magazine" "IEEE Solid-State Circuits Mag." abbrev
+      "ieee spectrum" "IEEE Spectr." abbrev
+      "ieee systems journal" "IEEE Syst. J." abbrev
+      "ieee systems man and cybernetics magazine" "IEEE Syst., Man, Cybern. Mag." abbrev
+      "ieee technology and society magazine" "IEEE Technol. Soc. Mag." abbrev
+      "ieee transactions on acoustics speech and signal processing"
+        "IEEE Trans. Acoust., Speech, Signal Process." abbrev
+      "ieee transactions on advanced packaging" "IEEE Trans. Adv. Packag." abbrev
+      "ieee transactions on aerospace and electronic systems" "IEEE Trans. Aerosp. Electron. Syst." abbrev
+      "ieee transactions on affective computing" "IEEE Trans. Affect. Comput." abbrev
+      "ieee transactions on antennas and propagation" "IEEE Trans. Antennas Propag." abbrev
+      "ieee transactions on applied superconductivity" "IEEE Trans. Appl. Supercond." abbrev
+      "ieee transactions on artificial intelligence" "IEEE Trans. Artif. Intell." abbrev
+      "ieee transactions on audio speech and language processing"
+        "IEEE Trans. Audio, Speech, Language Process." abbrev
+      "ieee transactions on automatic control" "IEEE Trans. Autom. Control" abbrev
+      "ieee transactions on automation science and engineering" "IEEE Trans. Autom. Sci. Eng." abbrev
+      "ieee transactions on autonomous mental development" "IEEE Trans. Auton. Mental Develop." abbrev
+      "ieee transactions on big data" "IEEE Trans. Big Data" abbrev
+      "ieee transactions on biomedical circuits and systems" "IEEE Trans. Biomed. Circuits Syst." abbrev
+      "ieee transactions on biomedical engineering" "IEEE Trans. Biomed. Eng." abbrev
+      "ieee transactions on biometrics behavior and identity science"
+        "IEEE Trans. Biom., Behav., Ident. Sci." abbrev
+      "ieee transactions on broadcasting" "IEEE Trans. Broadcast." abbrev
+      "ieee transactions on circuits and systems" "IEEE Trans. Circuits Syst." abbrev
+      "ieee transactions on circuits and systems for artificial intelligence"
+        "IEEE Trans. Circuits Syst. Artif. Intell." abbrev
+      "ieee transactions on circuits and systems for video technology"
+        "IEEE Trans. Circuits Syst. Video Technol." abbrev
+      "ieee transactions on circuits and systems i fundamental theory and applications"
+        "IEEE Trans. Circuits Syst. I, Fundam. Theory Appl." abbrev
+      "ieee transactions on circuits and systems i regular papers"
+        "IEEE Trans. Circuits Syst. I, Reg. Papers" abbrev
+      "ieee transactions on circuits and systems ii analog and digital signal processing"
+        "IEEE Trans. Circuits Syst. II, Analog Digit. Signal Process." abbrev
+      "ieee transactions on circuits and systems ii express briefs"
+        "IEEE Trans. Circuits Syst. II, Exp. Briefs" abbrev
+      "ieee transactions on circuits and systems part i fundamental theory and applications"
+        "IEEE Trans. Circuits Syst. I, Fundam. Theory Appl." abbrev
+      "ieee transactions on circuits and systems part i regular papers"
+        "IEEE Trans. Circuits Syst. I, Reg. Papers" abbrev
+      "ieee transactions on circuits and systems part ii analog and digital signal processing"
+        "IEEE Trans. Circuits Syst. II, Analog Digit. Signal Process." abbrev
+      "ieee transactions on circuits and systems part ii express briefs"
+        "IEEE Trans. Circuits Syst. II, Exp. Briefs" abbrev
+      "ieee transactions on cloud computing" "IEEE Trans. Cloud Comput." abbrev
+      "ieee transactions on cognitive and developmental systems" "IEEE Trans. Cogn. Develop. Syst." abbrev
+      "ieee transactions on cognitive communications and networking" "IEEE Trans. Cogn. Commun. Netw." abbrev
+      "ieee transactions on communications" "IEEE Trans. Commun." abbrev
+      "ieee transactions on components and packaging technologies" "IEEE Trans. Compon. Packag. Technol." abbrev
+      "ieee transactions on components and packaging technology" "IEEE Trans. Compon. Packag. Technol." abbrev
+      "ieee transactions on components packaging and manufacturing technology"
+        "IEEE Trans. Compon., Packag., Manuf. Technol." abbrev
+      "ieee transactions on computational biology and bioinformatics" "IEEE Trans. Comput. Biol. Bioinf." abbrev
+      "ieee transactions on computational imaging" "IEEE Trans. Comput. Imag." abbrev
+      "ieee transactions on computational intelligence and ai in games"
+        "IEEE Trans. Comput. Intell. AI in Games" abbrev
+      "ieee transactions on computational social systems" "IEEE Trans. Comput. Social Syst." abbrev
+      "ieee transactions on computer aided design of integrated circuits and systems"
+        "IEEE Trans. Comput.-Aided Design Integr. Circuits Syst." abbrev
+      "ieee transactions on computers" "IEEE Trans. Comput." abbrev
+      "ieee transactions on consumer electronics" "IEEE Trans. Consum. Electron." abbrev
+      "ieee transactions on control of network systems" "IEEE Trans. Control Netw. Syst." abbrev
+      "ieee transactions on control systems technology" "IEEE Trans. Control Syst. Technol." abbrev
+      "ieee transactions on cybernetics" "IEEE Trans. Cybern." abbrev
+      "ieee transactions on dependable and secure computing" "IEEE Trans. Dependable Secure Comput." abbrev
+      "ieee transactions on device and materials reliability" "IEEE Trans. Device Mater. Rel." abbrev
+      "ieee transactions on dielectrics and electrical insulation" "IEEE Trans. Dielectr. Electr. Insul." abbrev
+      "ieee transactions on education" "IEEE Trans. Educ." abbrev
+      "ieee transactions on electrical insulation" "IEEE Trans. Electr. Insul." abbrev
+      "ieee transactions on electromagnetic compatibility" "IEEE Trans. Electromagn. Compat." abbrev
+      "ieee transactions on electron devices" "IEEE Trans. Electron Devices" abbrev
+      "ieee transactions on electronics packaging manufacturing" "IEEE Trans. Electron. Packag. Manuf." abbrev
+      "ieee transactions on emerging topics in computational intelligence"
+        "IEEE Trans. Emerg. Topics Comput. Intell." abbrev
+      "ieee transactions on emerging topics in computing" "IEEE Trans. Emerg. Topics Comput." abbrev
+      "ieee transactions on energy conversion" "IEEE Trans. Energy Convers." abbrev
+      "ieee transactions on energy markets policy and regulation"
+        "IEEE Trans. Energy Markets, Policy, Regulat." abbrev
+      "ieee transactions on engineering management" "IEEE Trans. Eng. Manag." abbrev
+      "ieee transactions on evolutionary computation" "IEEE Trans. Evol. Comput." abbrev
+      "ieee transactions on field robotics" "IEEE Trans. Field Robot." abbrev
+      "ieee transactions on fuzzy systems" "IEEE Trans. Fuzzy Syst." abbrev
+      "ieee transactions on games" "IEEE Trans. Games" abbrev
+      "ieee transactions on geoscience and remote sensing" "IEEE Trans. Geosci. Remote Sens." abbrev
+      "ieee transactions on green communications and networking" "IEEE Trans. Green Commun. Netw." abbrev
+      "ieee transactions on haptics" "IEEE Trans. Haptics" abbrev
+      "ieee transactions on image processing" "IEEE Trans. Image Process." abbrev
+      "ieee transactions on industrial cyber physical systems" "IEEE Trans. Ind. Cyber-Phys. Syst." abbrev
+      "ieee transactions on industrial electronics" "IEEE Trans. Ind. Electron." abbrev
+      "ieee transactions on industrial informatics" "IEEE Trans. Ind. Informat." abbrev
+      "ieee transactions on industry applications" "IEEE Trans. Ind. Appl." abbrev
+      "ieee transactions on information forensics and security" "IEEE Trans. Inf. Forensics Security" abbrev
+      "ieee transactions on information technology in biomedicine" "IEEE Trans. Inf. Technol. Biomed." abbrev
+      "ieee transactions on information theory" "IEEE Trans. Inf. Theory" abbrev
+      "ieee transactions on instrumentation and measurement" "IEEE Trans. Instrum. Meas." abbrev
+      "ieee transactions on intelligent transportation systems" "IEEE Trans. Intell. Transp. Syst." abbrev
+      "ieee transactions on intelligent vehicles" "IEEE Trans. Intell. Veh." abbrev
+      "ieee transactions on knowledge and data engineering" "IEEE Trans. Knowl. Data Eng." abbrev
+      "ieee transactions on learning technologies" "IEEE Trans. Learn. Technol." abbrev
+      "ieee transactions on machine learning in communications and networking"
+        "IEEE Trans. Mach. Learn. Commun. Netw." abbrev
+      "ieee transactions on magnetics" "IEEE Trans. Magn." abbrev
+      "ieee transactions on medical imaging" "IEEE Trans. Med. Imag." abbrev
+      "ieee transactions on medical robotics and bionics" "IEEE Trans. Med. Robot. Bionics" abbrev
+      "ieee transactions on microwave theory and techniques" "IEEE Trans. Microw. Theory Techn." abbrev
+      "ieee transactions on mobile computing" "IEEE Trans. Mobile Comput." abbrev
+      "ieee transactions on molecular biological and multi scale communications"
+        "IEEE Trans. Mol. Biol. Multi-Scale Commun." abbrev
+      "ieee transactions on multi scale computing systems" "IEEE Trans. Multi-Scale Comput. Syst." abbrev
+      "ieee transactions on multimedia" "IEEE Trans. Multimedia" abbrev
+      "ieee transactions on nanobioscience" "IEEE Trans. Nanobiosci." abbrev
+      "ieee transactions on nanotechnology" "IEEE Trans. Nanotechnol." abbrev
+      "ieee transactions on network and service management" "IEEE Trans. Netw. Service Manag." abbrev
+      "ieee transactions on network science and engineering" "IEEE Trans. Netw. Sci. Eng." abbrev
+      "ieee transactions on networking" "IEEE Trans. Netw." abbrev
+      "ieee transactions on neural networks" "IEEE Trans. Neural Netw." abbrev
+      "ieee transactions on neural networks and learning systems" "IEEE Trans. Neural Netw. Learn. Syst." abbrev
+      "ieee transactions on neural systems and rehabilitation engineering"
+        "IEEE Trans. Neural Syst. Rehabil. Eng." abbrev
+      "ieee transactions on nuclear science" "IEEE Trans. Nucl. Sci." abbrev
+      "ieee transactions on parallel and distributed systems" "IEEE Trans. Parallel Distrib. Syst." abbrev
+      "ieee transactions on pattern analysis and machine intelligence"
+        "IEEE Trans. Pattern Anal. Mach. Intell." abbrev
+      "ieee transactions on plasma science" "IEEE Trans. Plasma Sci." abbrev
+      "ieee transactions on power apparatus and systems" "IEEE Trans. Power App. Syst." abbrev
+      "ieee transactions on power delivery" "IEEE Trans. Power Del." abbrev
+      "ieee transactions on power electronics" "IEEE Trans. Power Electron." abbrev
+      "ieee transactions on power systems" "IEEE Trans. Power Syst." abbrev
+      "ieee transactions on professional communication" "IEEE Trans. Prof. Commun." abbrev
+      "ieee transactions on quantum engineering" "IEEE Trans. Quantum Eng." abbrev
+      "ieee transactions on radiation and plasma medical sciences" "IEEE Trans. Radiat. Plasma Med. Sci." abbrev
+      "ieee transactions on rehabilitation engineering" "IEEE Trans. Rehabil. Eng." abbrev
+      "ieee transactions on reliability" "IEEE Trans. Rel." abbrev
+      "ieee transactions on robotics" "IEEE Trans. Robot." abbrev
+      "ieee transactions on robotics and automation" "IEEE Trans. Robot. Autom." abbrev
+      "ieee transactions on semiconductor manufacturing" "IEEE Trans. Semicond. Manuf." abbrev
+      "ieee transactions on services computing" "IEEE Trans. Services Comput." abbrev
+      "ieee transactions on signal and information processing over networks"
+        "IEEE Trans. Signal Inf. Process. Netw." abbrev
+      "ieee transactions on signal processing" "IEEE Trans. Signal Process." abbrev
+      "ieee transactions on smart grid" "IEEE Trans. Smart Grid" abbrev
+      "ieee transactions on software engineering" "IEEE Trans. Softw. Eng." abbrev
+      "ieee transactions on speech and audio processing" "IEEE Trans. Speech Audio Process." abbrev
+      "ieee transactions on sustainable computing" "IEEE Trans. Sustain. Comput." abbrev
+      "ieee transactions on sustainable energy" "IEEE Trans. Sustain. Energy" abbrev
+      "ieee transactions on systems man and cybernetics" "IEEE Trans. Syst., Man, Cybern." abbrev
+      "ieee transactions on systems man and cybernetics part a systems and humans"
+        "IEEE Trans. Syst., Man, Cybern. A, Syst., Humans" abbrev
+      "ieee transactions on systems man and cybernetics part b cybernetics"
+        "IEEE Trans. Syst., Man, Cybern. B, Cybern." abbrev
+      "ieee transactions on systems man and cybernetics part c applications and reviews"
+        "IEEE Trans. Syst., Man, Cybern. C, Appl. Rev." abbrev
+      "ieee transactions on systems man and cybernetics systems" "IEEE Trans. Syst., Man, Cybern., Syst." abbrev
+      "ieee transactions on technology and society" "IEEE Trans. Technol. Soc." abbrev
+      "ieee transactions on terahertz science and technology" "IEEE Trans. THz Sci. Technol." abbrev
+      "ieee transactions on transportation electrification" "IEEE Trans. Transport. Electrific." abbrev
+      "ieee transactions on ultrasonics ferroelectrics and frequency control"
+        "IEEE Trans. Ultrason., Ferroelectr., Freq. Control" abbrev
+      "ieee transactions on vehicular technology" "IEEE Trans. Veh. Technol." abbrev
+      "ieee transactions on very large scale integration vlsi systems"
+        "IEEE Trans. Very Large Scale Integr. (VLSI) Syst." abbrev
+      "ieee transactions on visualization and computer graphics" "IEEE Trans. Vis. Comput. Graphics" abbrev
+      "ieee transactions on wireless communications" "IEEE Trans. Wireless Commun." abbrev
+      "ieee vehicular technology magazine" "IEEE Veh. Technol. Mag." abbrev
+      "ieee wireless communications" "IEEE Wireless Commun." abbrev
+      "ieee wireless communications letters" "IEEE Wireless Commun. Lett." abbrev
+      "ieee/acm transactions on audio speech and language processing"
+        "IEEE/ACM Trans. Audio, Speech, Language Process." abbrev
+      "ieee/acm transactions on computational biology and bioinformatics"
+        "IEEE/ACM Trans. Comput. Biol. Bioinformatics" abbrev
+      "ieee/acm transactions on networking" "IEEE/ACM Trans. Netw." abbrev
+      "ieee/asme transactions on mechatronics" "IEEE/ASME Trans. Mechatronics" abbrev
+      "ieee/caa journal of automatica sinica" "IEEE/CAA J. Autom. Sinica" abbrev
+      "journal of lightwave technology" "J. Lightw. Technol." abbrev
+      "journal of microelectromechanical systems" "J. Microelectromech. Syst." abbrev
+      "proceedings of the ieee" "Proc. IEEE" abbrev
+      journal.abbrev
+    }
+  if$
+}
+
 %%% journal の整形。
 FUNCTION {format.journal}
 { journal empty$
     { "" }
     { is.kanji.entry
-    { bst.journal.pre.jp journal * bst.journal.post.jp * }
-    { bst.journal.pre journal * bst.journal.post * }
+    { bst.journal.pre.jp abbrev.journal * bst.journal.post.jp * }
+    { bst.journal.pre abbrev.journal * bst.journal.post * }
       if$
     }
   if$

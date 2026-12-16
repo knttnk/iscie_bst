@@ -10,6 +10,7 @@
    エラーや想定外の警告が出ないことを確認する．カスタマイズ用の設定も1つずつ変える．
 2. 出力の比較:
    - 著者の人数の設定  人数の設定と著者の数を変えて，省略のしかたが正しいか
+   - 雑誌名の略語      iscie.bst の対応表のすべての雑誌が，略語になるか
    - cases/published.*  掲載済みの論文や学会の資料の表記と一致するか
    - cases/format.*     保存してある出力から変わっていないか
 """
@@ -231,8 +232,26 @@ def test_authors(bst):
     return n, errors
 
 
+def test_journals(bst):
+    table = re.findall(r'^ +"([^"]+)"\s+"([^"]+)" abbrev$', bst, re.M)
+    errors = [f"対応表の雑誌名は，小文字で，記号を除いて書く: {name}" for name, _ in table
+              if name != re.sub(r" +", " ", re.sub(r"[{}\\,:()]", "", name.replace("-", " "))).lower()]
+    names = [name for name, _ in table]
+    errors += [f"対応表の雑誌名が重複している: {x}" for x in {x for x in names if names.count(x) > 1}]
+    want = {f"j{i}": abbr for i, (_, abbr) in enumerate(table)}
+    bib = "".join(entry("article", f"j{i}", dict(author="Smith, John", title="Title", year="2001",
+                                                 journal=name.title(), volume="1"))
+                  for i, name in enumerate(names))
+    code, bad, items = run_bibtex(bib, list(want), bst)
+    errors += ([f"終了コード {code}"] if code else []) + bad[:5]
+    errors += [f"{names[int(k[1:])]}\n    期待: {w}\n    出力: {items.get(k)}" for k, w in want.items()
+               if items.get(k) != f"J.~Smith: Title; \\textit{{{w}}}, Vol.~1 (2001)"]
+    return len(table), errors + ([] if table else ["対応表が見つからない"])
+
+
 def test_published(bst):
-    bst = set_authors(bst, 9999, 2)    # 掲載例の著者の人数は論文ごとに違うので，全員を表示して比べる
+    # 著者の人数と雑誌名の略し方は論文ごとに違うので，.bib に書かれたまま表示して比べる
+    bst = set_value(set_authors(bst, 9999, 2), "bst.abbrev.journal", "#1", "#0")
     bib = (CASES / "published.bib").read_text(encoding="utf-8")
     expected = read_expected(CASES / "published.txt")
     code, bad, items = run_bibtex(bib, keys_of(bib), bst)
@@ -278,6 +297,7 @@ def main():
         ("エラーの検査（型とフィールド）", lambda: test_smoke(bst)),
         ("エラーの検査（設定の変更）", lambda: test_settings(bst)),
         ("著者の人数の設定", lambda: test_authors(bst)),
+        ("雑誌名の略語", lambda: test_journals(bst)),
         ("掲載済みの表記との比較", lambda: test_published(bst)),
         ("保存した出力との比較", lambda: test_format(bst, args.update)),
     ):
