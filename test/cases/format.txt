@@ -1,0 +1,254 @@
+[issue1]
+D.~E. Knuth and D.~Bibby: \textit{The texbook}, Vol.~1993, Addison-Wesley Reading, MA (1986)
+
+[issue3]
+E.~R. Loskill: The All-Aspect Gunsight: Returning Short Range Combat Efficiency to the F-15; Technical Report (1988)
+
+[issue3-noauthor]
+Some Web Page; Web (2020)
+
+[issue3-noyear]
+J.~Smith: Title; \textit{Journal}, Vol.~1
+
+[issue3-urlonly]
+\url{https://example.com/a} (2021)
+
+[author3]
+A.~Aoki, B.~Baba and C.~Chiba: Title; \textit{Journal}, Vol.~1 (2001)
+
+[author4]
+A.~Aoki, B.~Baba, et~al.: Title; \textit{Journal}, Vol.~1 (2001)
+
+[author5]
+A.~Aoki, B.~Baba, et~al.: Title; \textit{Journal}, Vol.~1 (2001)
+
+[author3-ja]
+青木, 馬場, 千葉: 題目; 雑誌, Vol.~1 (2001)
+
+[author4-ja]
+青木, 馬場ほか: 題目; 雑誌, Vol.~1 (2001)
+
+[author5-ja]
+青木, 馬場ほか: 題目; 雑誌, Vol.~1 (2001)
+
+[author-others]
+A.~Aoki, et~al.: Title; \textit{Journal}, Vol.~1 (2001)
+
+[author-org]
+{National Aeronautics and Space Administration}: Title; \textit{Journal}, Vol.~1 (2001)
+
+[author-mixed]
+L.~van Beethoven, 東: 題目; 雑誌, Vol.~1 (2001)
+
+[author-katakana]
+John スミス: 題目; 雑誌, Vol.~1 (2001)
+
+[title-question]
+J.~Smith: Why?; \textit{Journal}, Vol.~1 (2001)
+
+[title-period-ja]
+山田: 題目; 雑誌, Vol.~1 (2001)
+
+[page-single]
+J.~Smith: Title; \textit{Journal}, Vol.~1, p.~25 (2001)
+
+[page-hyphen]
+J.~Smith: Title; \textit{Journal}, Vol.~1, pp.~10--20 (2001)
+
+[page-id]
+J.~Smith: Title; \textit{Journal}, Vol.~24, No.~3, e38864 (2022)
+
+[book-address]
+J.~Smith: \textit{Title}, Wiley (2001)
+
+[book-series]
+J.~Smith: \textit{Title}, Series, No.~4, Wiley (2001)
+
+[book-volume-series]
+J.~Smith: \textit{Title}, Vol.~4 of Series, Wiley (2001)
+
+[book-edition-2nd]
+J.~Smith: \textit{Title}, 2nd edition, Wiley (2001)
+
+[book-edition-ed]
+J.~Smith: \textit{Title}, 3rd edition, Wiley (2001)
+
+[book-edition-word]
+J.~Smith: \textit{Title}, Second Edition, Wiley (2001)
+
+[book-edition-revised]
+J.~Smith: \textit{Title}, 2nd revised edition, Wiley (2001)
+
+[book-editor]
+J.~Smith (Ed.): \textit{Title}, Wiley (2001)
+
+[book-editors]
+J.~Smith and J.~Doe (Eds.): \textit{Title}, Wiley (2001)
+
+[book-full-ja]
+山田: 書名, 第2版, Vol.~3, 叢書, 出版社, pp.~10--20 (2001)
+
+[book-edition-ja]
+山田: 書名, 改訂版, 出版社 (2001)
+
+[book-translator-ja]
+張: 書名, 和田 (監訳), 楊 (訳), 出版社 (2008)
+
+[book-hoyaku]
+J.~Smith: \textit{Title}, Wiley (2001), (山田訳, 邦題, ABC, 2005年)
+
+[inbook]
+J.~Smith: \textit{Title}, Wiley, Chap.~5, pp.~10--20 (2001)
+
+[incollection-series]
+J.~Smith: Title; \textit{Book}, Series, No.~1, Wiley (2001)
+
+[incollection-ja]
+山田: 題目; 書名 (佐藤 (編)), 出版社, pp.~10--20 (2001)
+
+[conf-org]
+J.~Smith: Title; \textit{Proc. of Conf.}, pp.~1--6 (2001)
+
+[conf-alias]
+J.~Smith: Title; \textit{Proc. of Conf.}, pp.~1--6 (2001)
+
+[proceedings]
+J.~Smith (Ed.): \textit{Proc. of Conf.}, IEEE (2001)
+
+[proceedings-org]
+\textit{Proc. of Conf.}, IEEE (2001)
+
+[mthesis]
+M.~Domaratzki: Title; Master's thesis, University of Waterloo (2001)
+
+[mthesis-ja]
+山田: 題目; 修士論文, 京都大学 (2001)
+
+[phd-ja]
+山田: 題目; 博士論文, 京都大学 (2001)
+
+[phd-type]
+J.~Smith: Title; Doctoral thesis, MIT (2001)
+
+[techreport-number]
+J.~Smith: Title; Technical Report~TR-12, NASA (2001)
+
+[techreport-type]
+J.~Smith: Title; NASA Internal Report, NASA, Chap.~1 (2001)
+
+[techreport-ja]
+山田: 題目; テクニカル・レポート~12, 研究所 (2001)
+
+[manual]
+MathWorks: \textit{User Manual}, 2nd edition (2001)
+
+[manual-author]
+J.~Smith: \textit{User Manual}, MathWorks (2001)
+
+[booklet]
+J.~Smith: Title; Handout, Kyoto (2001)
+
+[unpublished]
+J.~Smith: Title (2001), in press
+
+[misc-plain]
+J.~Smith: Title (2001)
+
+[misc-howpublished-ja]
+山田: 題目; 公開第12 (2001)
+
+[misc-howpublished-tex]
+J.~Smith: Title; \emph{Hello} (2001)
+
+[misc-doi]
+J.~Smith: Title; \url{https://doi.org/10.1000/a_b} (2001)
+
+[misc-doi-url]
+J.~Smith: Title; \url{https://doi.org/10.1000/a} (2001)
+
+[online-access]
+J.~Smith: Title; Web, \url{https://example.com/} (2001), accessed on 2023-01-28
+
+[online-access-ja]
+山田: 題目; \url{https://example.com/} (2001) (アクセス日: 2023年1月28日)
+
+[arxiv]
+J.~Smith: Title; arXiv preprint arXiv:2001.00001 (2020)
+
+[arxiv-scholar]
+J.~Smith: Title; arXiv preprint arXiv:2001.00001 (2020)
+
+[arxiv-dblp]
+J.~Smith: Title; arXiv preprint arXiv:2001.00001 (2020)
+
+[arxiv-semanticscholar]
+J.~Smith: Title; arXiv preprint arXiv:2001.00001 (2020)
+
+[arxiv-ads]
+J.~Smith: Title; arXiv preprint arXiv:2001.00001 (2020)
+
+[arxiv-zotero]
+J.~Smith: Title; arXiv preprint arXiv:2001.00001 (2020)
+
+[arxiv-published]
+J.~Smith: Title; \textit{Journal}, Vol.~1 (2021)
+
+[arxiv-howpublished]
+J.~Smith: Title; arXiv:2001.00001 (2020)
+
+[arxiv-unpublished]
+J.~Smith: Title; arXiv preprint arXiv:2001.00001 (2020), submitted
+
+[arxiv-ja]
+山田: 題目; arXiv preprint arXiv:2001.00001 (2020)
+
+[eprint-other]
+J.~Smith: Title; bioRxiv:2020.01.01.000001, \url{https://doi.org/10.1101/2020.01.01.000001} (2020)
+
+[patent]
+J.~Smith: Title; U.S. Patent~1,234,567 (2001)
+
+[patent-type]
+J.~Smith: Title; U.S. Patent Application Publication 2001/0012345 (2001)
+
+[patent-code]
+J.~Smith: Title; US1234567B1 (2001)
+
+[patent-ja]
+山田: 題目; 特許第1234567号 (2001)
+
+[patent-ja-type]
+山田: 題目; 特開2001-123456 (2001)
+
+[patent-ja-code]
+山田: 題目; 特開2001-123456 (2001)
+
+[patent-ja-country]
+山田: 題目; 米国特許第1234567号 (2001)
+
+[patent-howpublished]
+山田: 題目; 特許第1234567号 (2001)
+
+[ieee]
+J.~Smith: Title; \textit{IEEE Trans. Autom. Control}, Vol.~1 (2001)
+
+[ieee-braces]
+J.~Smith: Title; \textit{IEEE Trans. Neural Netw. Learn. Syst.}, Vol.~1 (2001)
+
+[ieee-ampersand]
+J.~Smith: Title; \textit{IEEE Robot. Autom. Mag.}, Vol.~1 (2001)
+
+[ieee-part]
+J.~Smith: Title; \textit{IEEE Trans. Syst., Man, Cybern. B, Cybern.}, Vol.~1 (2001)
+
+[ieee-abbreviated]
+J.~Smith: Title; \textit{IEEE Trans. Automat. Contr.}, Vol.~1 (2001)
+
+[ieee-ja]
+山田: 題目; IEEE Trans. Robot., Vol.~1 (2001)
+
+[period-comma]
+J.~Smith: \textit{Title}, Wiley Inc., pp.~10--20 (2001)
+
+[period-comma-ja]
+山田: 書名, ABC Inc., pp.~10--20 (2001)

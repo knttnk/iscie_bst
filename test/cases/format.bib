@@ -1,0 +1,110 @@
+% 掲載例だけでは確認できない組み合わせと，過去に見つかった不具合の再発防止．
+% 期待する出力は format.txt にある．python run_tests.py --update で作り直せる．
+
+% --- issue #1: 巻と出版社の間に区切りがなかった
+@book{issue1, author={Knuth, Donald Ervin and Bibby, Duane}, title={The texbook}, volume={1993}, year={1986}, publisher={Addison-Wesley Reading, MA}}
+% --- issue #3: 著者も編者もない文献や，year のない文献があるとエラー終了した
+@techreport{issue3, title={The All-Aspect Gunsight: Returning Short Range Combat Efficiency to the F-15.}, author={Loskill, Edwin R}, year={1988}}
+@misc{issue3-noauthor, title={Some Web Page}, howpublished={Web}, year={2020}}
+@article{issue3-noyear, author={Smith, John}, title={Title}, journal={Journal}, volume={1}}
+@online{issue3-urlonly, url={https://example.com/a}, year={2021}}
+
+% --- 著者
+@article{author3, author={Aoki, A. and Baba, B. and Chiba, C.}, title={Title}, journal={Journal}, volume={1}, year={2001}}
+@article{author4, author={Aoki, A. and Baba, B. and Chiba, C. and Date, D.}, title={Title}, journal={Journal}, volume={1}, year={2001}}
+@article{author5, author={Aoki, A. and Baba, B. and Chiba, C. and Date, D. and Endo, E.}, title={Title}, journal={Journal}, volume={1}, year={2001}}
+@article{author3-ja, author={青木, 一 and 馬場, 二 and 千葉, 三}, title={題目}, journal={雑誌}, volume={1}, year={2001}}
+@article{author4-ja, author={青木, 一 and 馬場, 二 and 千葉, 三 and 伊達, 四}, title={題目}, journal={雑誌}, volume={1}, year={2001}}
+@article{author5-ja, author={青木, 一 and 馬場, 二 and 千葉, 三 and 伊達, 四 and 遠藤, 五}, title={題目}, journal={雑誌}, volume={1}, year={2001}}
+@article{author-others, author={Aoki, A. and others}, title={Title}, journal={Journal}, volume={1}, year={2001}}
+@article{author-org, author={{National Aeronautics and Space Administration}}, title={Title}, journal={Journal}, volume={1}, year={2001}}
+@article{author-mixed, author={van Beethoven, Ludwig and 東, 太郎}, title={題目}, journal={雑誌}, volume={1}, year={2001}}
+@article{author-katakana, author={スミス, John}, title={題目}, journal={雑誌}, volume={1}, year={2001}}
+
+% --- 題目とページ
+@article{title-question, author={Smith, John}, title={Why?}, journal={Journal}, volume={1}, year={2001}}
+@article{title-period-ja, author={山田, 太郎}, title={題目。}, journal={雑誌}, volume={1}, year={2001}}
+@article{page-single, author={Smith, John}, title={Title}, journal={Journal}, volume={1}, pages={25}, year={2001}}
+@article{page-hyphen, author={Smith, John}, title={Title}, journal={Journal}, volume={1}, pages={10-20}, year={2001}}
+@article{page-id, author={Smith, John}, title={Title}, journal={Journal}, volume={24}, number={3}, pages={e38864}, year={2022}}
+
+% --- 書籍
+@book{book-address, author={Smith, John}, title={Title}, address={New York}, publisher={Wiley}, year={2001}}
+@book{book-series, author={Smith, John}, title={Title}, series={Series}, number={4}, publisher={Wiley}, year={2001}}
+@book{book-volume-series, author={Smith, John}, title={Title}, series={Series}, volume={4}, publisher={Wiley}, year={2001}}
+@book{book-edition-2nd, author={Smith, John}, title={Title}, edition={Second}, publisher={Wiley}, year={2001}}
+@book{book-edition-ed, author={Smith, John}, title={Title}, edition={3rd ed.}, publisher={Wiley}, year={2001}}
+@book{book-edition-word, author={Smith, John}, title={Title}, edition={Second Edition}, publisher={Wiley}, year={2001}}
+@book{book-edition-revised, author={Smith, John}, title={Title}, edition={2nd revised}, publisher={Wiley}, year={2001}}
+@book{book-editor, editor={Smith, John}, title={Title}, publisher={Wiley}, year={2001}}
+@book{book-editors, editor={Smith, John and Doe, Jane}, title={Title}, publisher={Wiley}, year={2001}}
+@book{book-full-ja, author={山田, 太郎}, title={書名}, edition={2}, volume={3}, series={叢書}, publisher={出版社}, address={東京}, pages={10--20}, year={2001}}
+@book{book-edition-ja, author={山田, 太郎}, title={書名}, edition={改訂版}, publisher={出版社}, year={2001}}
+@book{book-translator-ja, author={張, 某}, title={書名}, translator={楊, 某}, kanyaku={和田, 某}, publisher={出版社}, year={2008}}
+@book{book-hoyaku, author={Smith, John}, title={Title}, publisher={Wiley}, year={2001}, jauthor={山田, 太郎}, jtitle={邦題}, jpublisher={ABC}, jyear={2005}}
+@inbook{inbook, author={Smith, John}, title={Title}, chapter={5}, pages={10--20}, publisher={Wiley}, year={2001}}
+@incollection{incollection-series, author={Smith, John}, title={Title}, booktitle={Book}, series={Series}, number={1}, publisher={Wiley}, year={2001}}
+@incollection{incollection-ja, author={山田, 太郎}, editor={佐藤, 花子}, title={題目}, booktitle={書名}, publisher={出版社}, pages={10--20}, year={2001}}
+
+% --- 会議録
+@inproceedings{conf-org, author={Smith, John}, title={Title}, booktitle={Proc. of Conf.}, organization={IEEE}, publisher={IEEE}, pages={1--6}, year={2001}}
+@conference{conf-alias, author={Smith, John}, title={Title}, booktitle={Proc. of Conf.}, pages={1--6}, year={2001}}
+@proceedings{proceedings, editor={Smith, John}, title={Proc. of Conf.}, organization={IEEE}, year={2001}}
+@proceedings{proceedings-org, title={Proc. of Conf.}, organization={IEEE}, year={2001}}
+
+% --- 学位論文と報告書
+@mastersthesis{mthesis, author={Domaratzki, M.}, title={Title}, school={University of Waterloo}, year={2001}}
+@mastersthesis{mthesis-ja, author={山田, 太郎}, title={題目}, school={京都大学}, year={2001}}
+@phdthesis{phd-ja, author={山田, 太郎}, title={題目}, school={京都大学}, year={2001}}
+@phdthesis{phd-type, author={Smith, John}, title={Title}, type={Doctoral thesis}, school={MIT}, year={2001}}
+@techreport{techreport-number, author={Smith, John}, title={Title}, number={TR-12}, institution={NASA}, year={2001}}
+@techreport{techreport-type, author={Smith, John}, title={Title}, type={NASA Internal Report}, chapter={1}, institution={NASA}, year={2001}}
+@techreport{techreport-ja, author={山田, 太郎}, title={題目}, number={12}, institution={研究所}, year={2001}}
+
+% --- その他
+@manual{manual, title={User Manual}, organization={MathWorks}, address={Natick}, edition={2}, year={2001}}
+@manual{manual-author, author={Smith, John}, title={User Manual}, organization={MathWorks}, year={2001}}
+@booklet{booklet, author={Smith, John}, title={Title}, howpublished={Handout}, address={Kyoto}, year={2001}}
+@unpublished{unpublished, author={Smith, John}, title={Title}, note={in press}, year={2001}}
+@misc{misc-plain, author={Smith, John}, title={Title}, year={2001}}
+@misc{misc-howpublished-ja, author={山田, 太郎}, title={題目}, howpublished={公開第12。}, year={2001}}
+@misc{misc-howpublished-tex, author={Smith, John}, title={Title}, howpublished={\emph{Hello}。}, year={2001}}
+@misc{misc-doi, author={Smith, John}, title={Title}, doi={10.1000/a_b}, year={2001}}
+@misc{misc-doi-url, author={Smith, John}, title={Title}, doi={https://doi.org/10.1000/a}, url={https://example.com/}, year={2001}}
+@online{online-access, author={Smith, John}, title={Title}, howpublished={Web}, url={https://example.com/}, access={2023-01-28}, year={2001}}
+@online{online-access-ja, author={山田, 太郎}, title={題目}, url={https://example.com/}, access={2023年1月28日}, year={2001}}
+
+% --- arXiv（配布元によって書き方が違うが，同じ表記になる）
+@misc{arxiv, author={Smith, John}, title={Title}, eprint={2001.00001}, archivePrefix={arXiv}, primaryClass={cs.LG}, url={https://arxiv.org/abs/2001.00001}, year={2020}}
+@article{arxiv-scholar, author={Smith, John}, title={Title}, journal={arXiv preprint arXiv:2001.00001}, year={2020}}
+@article{arxiv-dblp, author={Smith, John}, title={Title}, journal={CoRR}, volume={abs/2001.00001}, eprinttype={arXiv}, eprint={2001.00001}, url={http://arxiv.org/abs/2001.00001}, year={2020}}
+@article{arxiv-semanticscholar, author={Smith, John}, title={Title}, journal={ArXiv}, volume={abs/2001.00001}, url={https://api.semanticscholar.org/CorpusID:1}, year={2020}}
+@article{arxiv-ads, author={Smith, John}, title={Title}, journal={arXiv e-prints}, pages={arXiv:2001.00001}, doi={10.48550/arXiv.2001.00001}, archivePrefix={arXiv}, eprint={2001.00001}, year={2020}}
+@misc{arxiv-zotero, author={Smith, John}, title={Title}, publisher={arXiv}, number={arXiv:2001.00001}, eprint={2001.00001}, archivePrefix={arXiv}, doi={10.48550/arXiv.2001.00001}, year={2020}}
+@article{arxiv-published, author={Smith, John}, title={Title}, journal={Journal}, volume={1}, archivePrefix={arXiv}, eprint={2001.00001}, year={2021}}
+@misc{arxiv-howpublished, author={Smith, John}, title={Title}, howpublished={arXiv:2001.00001}, eprint={2001.00001}, year={2020}}
+@unpublished{arxiv-unpublished, author={Smith, John}, title={Title}, eprint={2001.00001}, note={submitted}, year={2020}}
+@online{arxiv-ja, author={山田, 太郎}, title={題目}, eprint={2001.00001}, eprinttype={arxiv}, url={https://arxiv.org/abs/2001.00001}, access={2023年1月28日}, year={2020}}
+@misc{eprint-other, author={Smith, John}, title={Title}, eprint={2020.01.01.000001}, archivePrefix={bioRxiv}, doi={10.1101/2020.01.01.000001}, year={2020}}
+
+% --- 特許
+@patent{patent, author={Smith, John}, title={Title}, number={1,234,567}, nationality={U.S.}, year={2001}}
+@patent{patent-type, author={Smith, John}, title={Title}, number={2001/0012345}, type={Patent Application Publication}, nationality={U.S.}, year={2001}}
+@patent{patent-code, author={Smith, John}, title={Title}, number={US1234567B1}, nationality={U.S.}, year={2001}}
+@patent{patent-ja, author={山田, 太郎}, title={題目}, number={1234567}, year={2001}}
+@patent{patent-ja-type, author={山田, 太郎}, title={題目}, number={2001-123456}, type={特開}, year={2001}}
+@patent{patent-ja-code, author={山田, 太郎}, title={題目}, number={特開2001-123456}, year={2001}}
+@patent{patent-ja-country, author={山田, 太郎}, title={題目}, number={1234567}, nationality={米国}, year={2001}}
+@patent{patent-howpublished, author={山田, 太郎}, title={題目}, howpublished={特許第1234567号}, year={2001}}
+
+% --- 雑誌名の略語（書き方が違っても，IEEE の雑誌は略語になる）
+@article{ieee, author={Smith, John}, title={Title}, journal={IEEE Transactions on Automatic Control}, volume={1}, year={2001}}
+@article{ieee-braces, author={Smith, John}, title={Title}, journal={{IEEE} transactions on neural networks and learning systems}, volume={1}, year={2001}}
+@article{ieee-ampersand, author={Smith, John}, title={Title}, journal={IEEE Robotics \& Automation Magazine}, volume={1}, year={2001}}
+@article{ieee-part, author={Smith, John}, title={Title}, journal={IEEE Transactions on Systems, Man, and Cybernetics, Part B (Cybernetics)}, volume={1}, year={2001}}
+@article{ieee-abbreviated, author={Smith, John}, title={Title}, journal={IEEE Trans. Automat. Contr.}, volume={1}, year={2001}}
+@article{ieee-ja, author={山田, 太郎}, title={題目}, journal={IEEE Transactions on Robotics}, volume={1}, year={2001}}
+
+% --- ピリオドで終わる略語の後にもカンマを付ける
+@book{period-comma, author={Smith, John}, title={Title}, publisher={Wiley Inc.}, pages={10--20}, year={2001}}
+@book{period-comma-ja, author={山田, 太郎}, title={書名}, publisher={ABC Inc.}, pages={10--20}, year={2001}}

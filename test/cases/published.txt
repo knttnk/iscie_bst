@@ -1,0 +1,53 @@
+[sundareshan1991]
+M. K. Sundareshan and R. M. Elbanna: Qualitative analysis and decentralized controller synthesis for a class of large-scale systems with symmetrically interconnected subsystems; Automatica, Vol. 27, No. 2, pp. 383–388 (1991)
+
+[tsubakino2013]
+D. Tsubakino, T. Yoshioka and S. Hara: An algebraic approach to hierarchical LQR synthesis for large-scale dynamical systems; Proc. 9th Asian Control Conf., pp. 1–6 (2013)
+
+[近田2025]
+近田, 椿野: エージェント数が異なるグループ間の階層化最適制御の一般化; 第68回自動制御連合講演会予稿集, pp. 686–691 (2025)
+
+[木田2022]
+木田, 久保, 中村: 制御Lyapunov関数を用いた二輪車両型移動ロボットの軌道追従制御; 計測自動制御学会論文集, Vol. 58, No. 10, pp. 470–480 (2022)
+
+[lavalle2006]
+S. M. LaValle: Planning Algorithms, Cambridge University Press, pp. 187–190 (2006)
+
+[谷島2002]
+谷島: ルベーグ積分と関数解析, 朝倉書店, pp. 31–37（2002）
+
+[大塚2015]
+大塚 (編): 実時間最適化による制御の実応用, コロナ社 (2015)
+
+[duvenaud2014]
+D. Duvenaud: Automatic model construction with Gaussian processes; Ph.D. dissertation, Apollo - University of Cambridge Repository (2014)
+
+[devlin2019]
+J. Devlin, M.-W. Chang, K. Lee and K. Toutanova: BERT: Pre-training of deep bidirectional transformers for language understanding; arXiv preprint arXiv:1810.04805 (2019)
+
+[seshia2018]
+S. A. Seshia, N. Sharygina and S. Tripakis: Modeling for verification; Handbook of Model Checking (E. M. Clarke, T. A. Henzinger, H. Veith and R. Bloem, Eds.), Springer, pp. 75–105 (2018)
+
+[wolska2010]
+M. Wolska and M. Grigore: Symbol declarations in mathematical writing; Towards a Digital Mathematics Library, Masaryk University Press, pp. 119–127 (2010)
+
+[slowinski2010]
+P. Slowinski: What is PITCHF/x?; https://library.fangraphs.com/misc/pitch-fx/ (2010)
+
+[hyoki-edition]
+A. Author: Title, 3rd edition, M.I.T. Press (1994)
+
+[template-en]
+I. S. Cie: The ISCIE style option; ISCIE Journal, Vol. 0, No. 0, pp. 000–999 (1999)
+
+[template-ja]
+田中，山田：論文題目；雑誌名, Vol. 0, No. 0, pp. 00–99 (1999)
+
+[srinivas2009]
+N. Srinivas, A. Krause, S. Kakade and M. Seeger: Gaussian process optimization in the bandit setting: No regret and experimental design; arXiv preprint arXiv:0912.3995 (2009)
+
+[深谷2009]
+深谷, 久保, 斉藤, 今永, 吉田, 松原, 浅原, 河野, 稲川, 高松: 特許第4383045号 (2009)
+
+[日比野2011]
+日比野, 浅海, 大澤, 戸倉, 浅見, 河野: 特許第4824471号 (2011)

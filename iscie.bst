@@ -1,7 +1,7 @@
 % iscie.bst
 % Author: 田中 健太(Kenta Tanaka) https://github.com/knttnk
 % Copyright (C) 2023, all rights reserved.
-% Version: 0.4.0
+% Version: 1.0.0
 %
 % This work has the LPPL maintenance status "maintained".
 % The Current Maintainer of this work is Kenta Tanaka.
@@ -15,7 +15,7 @@
 
 
 % version 指定
-FUNCTION {iscie.version} { "0.4.0" }
+FUNCTION {iscie.version} { "1.0.0" }
 
 % Debug mode．0 以外を指定すると様々な情報を表示させることが可能．
 FUNCTION {iscie.debug}
@@ -38,6 +38,7 @@ ENTRY
   { access address author booktitle chapter doi edition editor howpublished
     institution journal key month note number organization pages publisher
     school series title type url volume year yomi language langid
+    eprint archiveprefix eprinttype nationality
 
     % 以下は普通の bst ファイルでは利用されないフィールド
     jauthor jkanyaku jtitle jpublisher jyear jnote
@@ -48,11 +49,11 @@ ENTRY
   % た値を持つ変数のこと．
 
   %% これは entry 別の整数型変数 (整数型エントリ変数)
-  { is.kanji.entry order.cited is.kanji.entry.author }
+  { is.kanji.entry order.cited }
 
   %% これは entry 別の文字列型変数 (文字列型エントリ変数)
   { label cyear flabel alabel extra.label sort.label sort.label.abb
-    extra.label.bysame sort.name }
+    sort.name }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%
@@ -60,25 +61,34 @@ ENTRY
 %%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% \bysame を使うか否か。使わないなら 0、使うなら 0 以外を指定 (bst ファイ
-% ルでは整数を表すとき数字に # を付ける)。
-% \bysame とは、参考文献部分同じ著者名が連続するときに --- で省略するもの。
+% 日本語文献の区切りの記号．
 %
-FUNCTION {bst.use.bysame}
-{ #0 }    % Not use \bysame
-% { #1 }      % -> Use \bysame (default)
-% { #2 }    % -> Use \bysame of alternative style.
+% ここを変えると，日本語文献の区切りがすべて変わる．最近の掲載論文に合わせて半角に
+% してある．学会のテンプレートのように全角にするときは，コメントの方を使う．
 
-% \bysame の定義。\bysame を使ったときの横棒の形式を変えるには以下の定義を修正
-% する。
-%
-FUNCTION {bst.bysame.definition}
-{ "\hskip.3em \leavevmode\rule[.5ex]{2.5em}{.3pt}\hskip0.5em" } 
+% 著者の間や，雑誌名の後など
+FUNCTION {bst.touten.jp}
+{ ", " }    % (default)
+% { "，" }
 
-% 日本語文献用の \bysame （\bysamejp）の定義
-% とりあえず英語文献用と同じ定義にしておく。
-FUNCTION {bst.bysame.definition.jp}
-{ "\hskip.2em \leavevmode\rule[.7ex]{2.5em}{.3pt}\hskip0.3em" } 
+% 著者の後
+FUNCTION {bst.colon.jp}
+{ ": " }    % (default)
+% { "：" }
+
+% 題目の後
+FUNCTION {bst.semicolon.jp}
+{ "; " }    % (default)
+% { "；" }
+
+% 「編」「訳」などを囲む括弧
+FUNCTION {bst.kakko.jp}
+{ " (" }    % (default)
+% { "（" }
+
+FUNCTION {bst.kokka.jp}
+{ ")" }     % (default)
+% { "）" }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -215,26 +225,6 @@ FUNCTION {bst.pbibtex.version}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% 日本語文献の数字を漢数字にする．
-%
-% 縦書き用です．
-%
-% 0 以外なら漢数字に変換。
-FUNCTION {bst.kansuji.jp}
-{ #0 }      % 変換しない。(default)
-% { #1 }    % 漢数字に変換する。
-
-% bst.kansuji.jp が非ゼロのときに，pages でのページ数とページ数を結ぶ線の定義
-% を指定する．pages = 100-200 と指定しているときに，"-" に置き換わる線の定義．
-%
-% 縦書きの表示を指定しているときでも - は横棒のまま表示されます．これを縦棒に
-% 表示するための指定です．
-% 
-FUNCTION {bst.tatebo.definition}
-{ "\hskip.1em \leavevmode\rule[0ex]{1em}{.3pt}\hskip0.1em" }    % (default)
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
 % year の表示位置を変更。
 %
 % この関数でyearが表示される位置を変更できます。
@@ -277,8 +267,7 @@ FUNCTION {bst.sort.year}
 
 % 引用順で参考文献を並べる設定．
 %
-% 0 以外を指定すると引用をしたそのままの順で reference に文献を並べる．\bysame 
-% と一緒に利用すると表示がおかしくなるケースあり．
+% 0 以外を指定すると引用をしたそのままの順で reference に文献を並べる．
 %
 FUNCTION {bst.no.sort}
 % { #0 }    % 文献の順番を普通にソートする．
@@ -343,7 +332,7 @@ FUNCTION {bst.ands}
 % "A氏 _ B氏 _ C氏" の "_" の部分に入る文字列
 %
 FUNCTION {bst.and.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%    「引用部分」での author 名の間に入る文字列
@@ -367,7 +356,7 @@ FUNCTION {bst.cite.ands}
 % 引用部分の "A氏 _ B氏 _ C氏" の "_" の部分に入る文字列
 %
 FUNCTION {bst.cite.and.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -380,17 +369,25 @@ FUNCTION {bst.and.others.num}
 { #9999 }      % 99人以上なら省略する（実質省略しない）。(default)
 % { #4 }
 
-% 著者数がある値より大きい場合には、参考文献部分で著者の一部の名前しか表示されな
-% い。具体的には、著者数が N1 より大きい場合には、著者の中の最初の N2 人の名前だ
-% けが表示される（他の著者は et al.で省略される）
-% 
-% 次の関数により N1 の値を設定する。
-FUNCTION {bst.max.author.num}
-{ #4 }    %  (default)
+% 参考文献の一覧で、著者（編者）を何人まで表示するか。
+%
+% 著者が bst.max.author.num 人以下なら、全員を表示する。それより多いときは、先頭の
+% bst.max.author.num.display 人だけを表示し、残りを「et al.」「ほか」と省略する。
+%
+%   bst.max.author.num  bst.max.author.num.display  表示
+%          #3                     #2                3人まで全員、4人以上は2人とほか (default)
+%          #4                     #1                4人まで全員、5人以上は1人とほか
+%          #9999                  #2                何人でも全員
+%
+% bst.max.author.num.display には、1以上、bst.max.author.num 以下の値を指定する。
 
-% 次の関数により N2 の値を設定する。
+% 全員を表示する人数の上限
+FUNCTION {bst.max.author.num}
+{ #3 }    % (default)
+
+% 省略するときに表示する人数
 FUNCTION {bst.max.author.num.display}
-{ #1 }    % (default)
+{ #2 }    % (default)
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -399,12 +396,12 @@ FUNCTION {bst.max.author.num.display}
 %%% 英語用
 %
 FUNCTION {bst.and.others}
-{ " et~al." }     % (default)
+{ ", et~al." }    % (default)
 
 %%% 日本語用
 %
 FUNCTION {bst.and.others.jp}
-{ "，ほか" }    % (default)
+{ "ほか" }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    author 
@@ -427,7 +424,7 @@ FUNCTION {bst.author.pre.jp}
 % author の後に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.author.post.jp}
-{ "：" }      % (default)
+{ bst.colon.jp }      % (default)
 
 %%% 日本語文献の author, editor の姓・名の間に入れる文字列 
 % (姓名のどちらか一方が一文字のケース)
@@ -488,7 +485,7 @@ FUNCTION {bst.title.pre.jp}
 % title の後に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.title.post.jp}
-{ "；" }    % (default)
+{ bst.semicolon.jp }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    book 用 title
@@ -496,12 +493,12 @@ FUNCTION {bst.title.post.jp}
 % book の title 前に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.book.pre}
-{ "" }    % (default)
+{ "\textit{" }    % (default) 標準表記法: 著書名は斜体
 
 % book の title 後に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.book.post}
-{ ", " }       % (default)
+{ "}" }       % (default)
 
 % book の title 前に付ける文字列 (日本語文献用)
 %
@@ -511,7 +508,7 @@ FUNCTION {bst.book.pre.jp}
 % book の title 後に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.book.post.jp}
-{ "，" }    % (default)
+{ "" }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    booktitle
@@ -539,6 +536,16 @@ FUNCTION {bst.btitle.post.jp}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    journal name
 
+% IEEE の雑誌名を，IEEE が定める略語にするか（学会の標準表記法では，略語で書くことになっ
+% ている）．
+%   IEEE Transactions on Automatic Control -> IEEE Trans. Autom. Control
+%
+% 対応表は，後の方にある abbrev.journal の関数にある．雑誌の追加や，略語の変更もそこで
+% できる．
+FUNCTION {bst.abbrev.journal}
+{ #1 }      % 略語にする (default)
+% { #0 }    % .bib に書かれたままにする
+
 % journal name の前に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.journal.pre}
@@ -562,20 +569,20 @@ FUNCTION {bst.journal.post.jp}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    editor 記号
 
-% 複数 editor を表す文字列 (英語文献用)
+% 複数 editor を表す文字列 (英語文献用)．括弧は自動的に付きます．
 %
 FUNCTION {bst.editors}
-{ " (eds.) " }    % (default)
+{ "Eds." }    % (default)
 
 % 一人の editor を表す文字列 (英語文献用)
 %
 FUNCTION {bst.editor}
-{ " (ed.) " }    % (default)
+{ "Ed." }    % (default)
 
 % editor を表す文字列 (日本語文献用)
 %
 FUNCTION {bst.editor.jp}
-{ "（編）" }    % (default)
+{ "編" }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    kanyaku (監訳者)
@@ -583,12 +590,12 @@ FUNCTION {bst.editor.jp}
 % kanyaku の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.kanyaku.pre.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % kanyaku の後に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.kanyaku.post.jp}
-{ "（監訳）" }    % (default)
+{ bst.kakko.jp "監訳" * bst.kokka.jp * }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    translator (翻訳者)
@@ -596,12 +603,12 @@ FUNCTION {bst.kanyaku.post.jp}
 % translator の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.translator.pre.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % translator の後に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.translator.post.jp}
-{ "（訳）" }    % (default)
+{ bst.kakko.jp "訳" * bst.kokka.jp * }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    edition
@@ -609,22 +616,22 @@ FUNCTION {bst.translator.post.jp}
 % edition の前に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.edition.pre}
-{ ", (" }    % (default)
+{ ", " }    % (default)
 
 % edition の後に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.edition.post}
-{ " edition)" }      % (default)
+{ " edition" }      % (default)
 
 % edition の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.edition.pre.jp}
-{ "，（第" }    % (default)
+{ bst.touten.jp "第" * }    % (default)
 
 % edition の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.edition.post.jp}
-{ "版）" }    % (default)
+{ "版" }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    volume
@@ -642,7 +649,7 @@ FUNCTION {bst.volume.post}
 % volume の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.volume.pre.jp}
-{ "，Vol.~" }    % (default)
+{ bst.touten.jp "Vol.~" * }    % (default)
 
 % volume の後に付ける文字列 (日本語文献用)
 %
@@ -678,7 +685,8 @@ FUNCTION {bst.number.post.jp}
 % In (英語文献用)
 %
 FUNCTION {bst.in}
-{ " in " }    % (default)
+{ "" }    % (default) ISCIEの論文では "in" を付けない
+% { "in " }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    page
@@ -766,6 +774,12 @@ FUNCTION {bst.month.post.jp}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    address
+% 出版社の地名 (book などの address) を表示するか否か．標準表記法では「出版社の地
+% 名は入れない」となっている．学位論文と technical report の address は関係なし．
+FUNCTION {bst.hide.publisher.address}
+{ #1 }      % #0 以外 -> 隠す (表示しない) (default)
+% { #0 }    % #0 -> 表示する
+
 % address の前に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.address.pre}
@@ -779,7 +793,7 @@ FUNCTION {bst.address.post}
 % address の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.address.pre.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % address の後に付ける文字列 (日本語文献用)
 %
@@ -792,7 +806,7 @@ FUNCTION {bst.address.post.jp}
 % publisher の前に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.publisher.pre}
-{ "" }    % (default)
+{ ", " }    % (default)
 
 % publisher の後に付ける文字列 (英語文献用)
 %
@@ -802,7 +816,7 @@ FUNCTION {bst.publisher.post}
 % publisher の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.publisher.pre.jp}
-{ "" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % publisher の後に付ける文字列 (日本語文献用)
 %
@@ -825,7 +839,7 @@ FUNCTION {bst.series.post}
 % series の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.series.pre.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % series の後に付ける文字列 (日本語文献用)
 %
@@ -847,7 +861,7 @@ FUNCTION {bst.organization.post}
 % organization の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.organization.pre.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % organization の後に付ける文字列 (日本語文献用)
 %
@@ -870,7 +884,7 @@ FUNCTION {bst.school.post}
 % school の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.school.pre.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % school の後に付ける文字列 (日本語文献用)
 %
@@ -893,7 +907,7 @@ FUNCTION {bst.institution.post}
 % institution の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.institution.pre.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % institution の後に付ける文字列 (日本語文献用)
 %
@@ -906,7 +920,7 @@ FUNCTION {bst.institution.post.jp}
 % howpublished の前に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.howpublished.pre}
-{ " " }       % (default)
+{ "" }       % (default)
 
 % howpublished の後に付ける文字列 (英語文献用)
 %
@@ -916,7 +930,7 @@ FUNCTION {bst.howpublished.post}
 % howpublished の前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.howpublished.pre.jp}
-{ "，" }    % (default)
+{ "" }    % (default)
 
 % howpublished の後に付ける文字列 (日本語文献用)
 %
@@ -934,7 +948,7 @@ FUNCTION {bst.show.url}
 % URLの前に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.url.pre}
-{ ", URL: \url{" }    % (default)
+{ "\url{" }    % (default)
 
 % URLの後に付ける文字列 (英語文献用)
 %
@@ -944,7 +958,7 @@ FUNCTION {bst.url.post}
 % URLの前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.url.pre.jp}
-{ "，URL：\url{" }    % (default)
+{ "\url{" }    % (default)
 
 % URLの後に付ける文字列 (日本語文献用)
 %
@@ -971,12 +985,12 @@ FUNCTION {bst.access.post}
 % accessの前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.access.pre.jp}
-{ "（アクセス日: " } % (default)
+{ bst.kakko.jp "アクセス日: " * } % (default)
 
 % accessの後に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.access.post.jp}
-{ "）" }    % (default)
+{ bst.kokka.jp }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    DOI (digital object identifier)
@@ -991,22 +1005,22 @@ FUNCTION {bst.show.doi}
 % DOIの前に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.doi.pre}
-{ ", DOI: \href{http://dx.doi.org/" doi * "}{\urlstyle{rm} \nolinkurl{" * } % (default)
+{ "\url{https://doi.org/" }    % (default)
 
 % DOIの後に付ける文字列 (英語文献用)
 %
 FUNCTION {bst.doi.post}
-{ "}}" }       % (default)
+{ "}" }       % (default)
 
 % DOIの前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.doi.pre.jp}
-{ "，DOI: \href{http://dx.doi.org/" doi * "}{\urlstyle{rm} \nolinkurl{" * } % (default)
+{ "\url{https://doi.org/" }    % (default)
 
 % DOIの後に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.doi.post.jp}
-{ "}}" }       % (default)
+{ "}" }       % (default)
 
 % URL と DOI の表示方法
 %
@@ -1022,23 +1036,63 @@ FUNCTION {bst.url.doi}
 { #2 }      % -> DOI のみ表示
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%    eprint (arXiv などのプレプリント)
+
+% eprint フィールド．arXiv の番号などを指定する．@misc，@online，@unpublished と，
+% journal がない（または journal が arXiv や CoRR の）@article で表示される．
+% 番号を表示するときは，arXiv の URL と DOI は表示しない．
+
+% 非ゼロなら eprint を表示．ゼロなら非表示．
+FUNCTION {bst.show.eprint}
+{ #1 }      % non-#0 -> eprint を表示 (default)
+% { #0 }    % #0 -> eprint を非表示
+
+% arXiv の番号の前に付ける文字列
+%
+FUNCTION {bst.arxiv.pre}
+{ "arXiv preprint arXiv:" }    % (default) -> arXiv preprint arXiv:1706.03762
+% { "arXiv:" }                 % -> arXiv:1706.03762
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%    特許 (@patent)
+
+% number が数字だけで書かれていて，type の指定がないときに，番号の前後に付ける文
+% 字列．nationality フィールドがあれば，さらにその前に付ける．
+
+% 特許番号の前に付ける文字列 (英語文献用)
+%
+FUNCTION {bst.patent.pre}
+{ "Patent~" }    % (default)
+
+% 特許番号の後に付ける文字列 (英語文献用)
+%
+FUNCTION {bst.patent.post}
+{ "" }      % (default)
+
+% 特許番号の前に付ける文字列 (日本語文献用)
+%
+FUNCTION {bst.patent.pre.jp}
+{ "特許第" }    % (default)
+
+% 特許番号の後に付ける文字列 (日本語文献用)
+%
+FUNCTION {bst.patent.post.jp}
+{ "号" }    % (default)
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    邦訳書
 
 FUNCTION {bst.hoyakusho.pre.jp}
-{ "（" }    % (default)
+{ "(" }    % (default)
 
 FUNCTION {bst.hoyakusho.post.jp}
-{ "）" }    % (default)
+{ ")" }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 % 句点の指定．
 FUNCTION {bst.kuten.jp}
 { "．" }    % (default)
-
-% 読点の指定．
-FUNCTION {bst.touten.jp}
-{ "，" }    % (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %    
@@ -1089,7 +1143,7 @@ FUNCTION {bst.note.post}
 % noteの前に付ける文字列 (日本語文献用)
 %
 FUNCTION {bst.note.pre.jp}
-{ "，" }    % (default)
+{ bst.touten.jp }    % (default)
 
 % noteの後に付ける文字列 (日本語文献用)
 %
@@ -1099,17 +1153,17 @@ FUNCTION {bst.note.post.jp}
 % Technical report を表す文字列 (英語文献用)
 %
 FUNCTION {bst.techrep}
-{ " Tech. Rep." }    % (default)
+{ "Technical Report" }    % (default)
 
 % Technical report を表す文字列 (日本語文献用)
 %
 FUNCTION {bst.techrep.jp}
-{ " テクニカル・レポート" }    % (default)
+{ "テクニカル・レポート" }    % (default)
 
 % master thesis を表す文字列 (英語文献用)
 %
 FUNCTION {bst.mthesis}
-{ " Master's thesis" }      % (default)
+{ "Master's thesis" }      % (default)
 
 % master thesis を表す文字列 (日本語文献用)
 %
@@ -1119,7 +1173,7 @@ FUNCTION {bst.mthesis.jp}
 % phd thesis を表す文字列 (英語文献用)
 %
 FUNCTION {bst.phdthesis}
-{ " Ph.D. dissertation" }    % (default)
+{ "Ph.D. dissertation" }    % (default)
 
 % phd thesis を表す文字列 (日本語文献用)
 %
@@ -1187,9 +1241,8 @@ FUNCTION {bst.th}
 %% 文字列型大域変数
 STRINGS { s t ss tt sss }
 STRINGS { year.num }
-STRINGS { num.kanji }
 STRINGS { preone preten }
-STRINGS { last.sort.label next.extra this.author prev.author prev.author.iscie }
+STRINGS { last.sort.label next.extra }
 STRINGS { hang }
 STRINGS { item.type }
 STRINGS { tempa tempb tempc }
@@ -1197,14 +1250,12 @@ STRINGS { templang }
 
 %% 整数型大域変数
 INTEGERS { nameptr namesleft numnames  alphabet.in.author name.num numtrunc }
-INTEGERS { bysame.check }
 INTEGERS { multiresult }
 INTEGERS { index }
 INTEGERS { len }
 INTEGERS { last.extra.num }
 INTEGERS { output.state before.all mid.sentence after.sentence after.block int }
 INTEGERS { last.period.comma }
-INTEGERS { len1.iscie len2.iscie i.iscie }
 
 %%% 変数の説明
 
@@ -1224,18 +1275,6 @@ INTEGERS { len1.iscie len2.iscie i.iscie }
 % author - year - title - month 等が繋った文字列が指定される)．
 
 % extra.label: 著者名が同じときに年に付けるアルファベット。
-
-% 以下は Type 1 の bysame を利用するときに使う変数。
-% 
-% this.author: 現在の author (or editor) を入れる変数
-% prev.author: 一個前の author (or editor) を入れる変数
-% extra.label.bysame:
-% これはエントリー変数。bysame を利用する文献の場合には、"bysame" を入れる。
-
-% 以下は Type 2 の bysame を利用するときに使う変数。
-% 
-% prev.author.iscie: 一個前の author (or editor) を入れる変数
-% len1.iscie len2.iscie i.iscie
 
 
 %%% 汎用の関数の定義
@@ -1344,19 +1383,15 @@ FUNCTION {add.kanji.period.x}
   if$
 }
 
-%%% 最後の文字が period or comma かどうかを判定。 period or comma の場合には
-%%% last.period.comma に非ゼロを代入する。 
+%%% 最後の文字が comma かどうかを判定。 comma の場合には last.period.comma に非ゼロ
+%%% を代入する。「Inc.」のような略語のピリオドの後では、次の comma を残す。
 INTEGERS { comma.period.a.p comma.period.b.p }
 STRINGS { pc }
 FUNCTION {period.comma.a.p}
 { 'pc :=
-  pc #-1 #1 substring$ "." = 
-  pc #-1 #1 substring$ "," = or
-  pc #-1 #2 substring$ ". " = or
+  pc #-1 #1 substring$ "," =
   pc #-1 #2 substring$ ", " = or
-  pc #-1 #2 substring$ ".'" = or
   pc #-1 #2 substring$ ",'" = or
-  pc #-1 #3 substring$ ".''" = or
   pc #-1 #3 substring$ ",''" = or
     { #1 'comma.period.a.p := }
     { #0 'comma.period.a.p := }
@@ -1366,11 +1401,8 @@ FUNCTION {period.comma.a.p}
 FUNCTION {period.comma.b.p}
 { 'pc :=
   bst.pbibtex.version #2 =
-    { pc #-1 #3 substring$ ".' " =
-      pc #-1 #3 substring$ ",' " = or
-      pc #-1 #4 substring$ ".'' " = or
+    { pc #-1 #3 substring$ ",' " =
       pc #-1 #4 substring$ ",'' " = or
-      pc #-1 #2 substring$ ".~" = or
       pc #-1 #2 substring$ ",~" = or
       pc #-1 #1 substring$ "。" = or
       pc #-1 #1 substring$ "．" = or
@@ -1380,11 +1412,8 @@ FUNCTION {period.comma.b.p}
     { #0 'comma.period.b.p := }
       if$
     }
-    { pc #-1 #3 substring$ ".' " =
-      pc #-1 #3 substring$ ",' " = or
-      pc #-1 #4 substring$ ".'' " = or
+    { pc #-1 #3 substring$ ",' " =
       pc #-1 #4 substring$ ",'' " = or
-      pc #-1 #2 substring$ ".~" = or
       pc #-1 #2 substring$ ",~" = or
       pc #-1 #3 substring$ "。" = or
       pc #-1 #3 substring$ "．" = or
@@ -1559,7 +1588,7 @@ FUNCTION {field.or.null}
 }
 
 INTEGERS {l1 l2 f1 f2 kan.p}
-STRINGS {kan.fn kan.ln zzz zz}
+STRINGS {kan.fn kan.ln zzz}
 FUNCTION {check.kanji.str.sub}
 { 'zzz :=
   zzz #1 "{ll}" format.name$ 'kan.ln :=        % kan.ln    <- 1st author の Last name
@@ -1607,25 +1636,346 @@ FUNCTION {format.btitle}
   if$
 }
 
+%%% 雑誌名の略語．
+%
+% 照合のために，雑誌名を小文字にし，記号を除く（「-」は空白，「&」は and にする）．
+STRINGS { journal.rest journal.key journal.char journal.abbrev }
+FUNCTION {set.journal.key}
+{ 'journal.rest :=
+  "" 'journal.key :=
+  { journal.rest empty$ not }
+    { journal.rest #1 #1 substring$ 'journal.char :=
+      journal.rest #2 global.max$ substring$ 'journal.rest :=
+      journal.char "-" =
+    { " " 'journal.char := }
+    'skip$
+      if$
+      journal.char "&" =
+    { "and" 'journal.char := }
+    'skip$
+      if$
+      journal.char "{" = journal.char "}" = or journal.char "\" = or
+      journal.char "," = or journal.char ":" = or
+      journal.char "(" = or journal.char ")" = or
+      journal.char " " = journal.key #-1 #1 substring$ " " = and or
+    'skip$
+    { journal.key journal.char * 'journal.key := }
+      if$
+    }
+  while$
+  journal.key "l" change.case$ 'journal.key :=
+}
+
+% <雑誌名> <略語> abbrev
+FUNCTION {abbrev}
+{ 'ss :=
+  journal.key =
+    { ss 'journal.abbrev := }
+    'skip$
+  if$
+}
+
+% 雑誌を追加するときは，同じ形の行を加える．雑誌名は，小文字で，記号を除いて書く
+% （「-」は空白，「&」は and にする）．
+%
+% 略語は，IEEEtran に付属の IEEEabrv.bib (ver. 1.14) に合わせ，その後に創刊された雑誌など
+% を加えた．
+FUNCTION {abbrev.journal}
+{ bst.abbrev.journal #0 = journal is.kanji.str$ or
+    { journal }
+    { journal 'journal.abbrev :=
+      journal set.journal.key
+      "ieee aerospace and electronics systems magazine" "IEEE Aerosp. Electron. Syst. Mag." abbrev
+      "ieee annals of the history of computing" "IEEE Ann. Hist. Comput." abbrev
+      "ieee antennas and propagation magazine" "IEEE Antennas Propag. Mag." abbrev
+      "ieee antennas and wireless propagation letters" "IEEE Antennas Wireless Propag. Lett." abbrev
+      "ieee assp magazine" "IEEE ASSP Mag." abbrev
+      "ieee circuits and devices magazine" "IEEE Circuits Devices Mag." abbrev
+      "ieee circuits and systems magazine" "IEEE Circuits Syst. Mag." abbrev
+      "ieee communications letters" "IEEE Commun. Lett." abbrev
+      "ieee communications magazine" "IEEE Commun. Mag." abbrev
+      "ieee communications surveys and tutorials" "IEEE Commun. Surveys Tuts." abbrev
+      "ieee computational intelligence magazine" "IEEE Comput. Intell. Mag." abbrev
+      "ieee computer architecture letters" "IEEE Comput. Archit. Lett." abbrev
+      "ieee computer graphics and applications" "IEEE Comput. Graph. Appl." abbrev
+      "ieee computing in science and engineering" "IEEE Comput. Sci. Eng." abbrev
+      "ieee control systems" "IEEE Control Syst." abbrev
+      "ieee control systems letters" "IEEE Control Syst. Lett." abbrev
+      "ieee control systems magazine" "IEEE Control Syst. Mag." abbrev
+      "ieee design and test" "IEEE Des. Test" abbrev
+      "ieee design and test of computers" "IEEE Des. Test. Comput." abbrev
+      "ieee electrical insulation magazine" "IEEE Electr. Insul. Mag." abbrev
+      "ieee electrification magazine" "IEEE Electrific. Mag." abbrev
+      "ieee electromagnetic compatibility magazine" "IEEE Electromagn. Compat." abbrev
+      "ieee electron device letters" "IEEE Electron Device Lett." abbrev
+      "ieee electrotechnology review" "IEEE ElectroTechnol. Rev." abbrev
+      "ieee embedded systems letters" "IEEE Embedded Syst. Lett." abbrev
+      "ieee engineering in medicine and biology magazine" "IEEE Eng. Med. Biol. Mag." abbrev
+      "ieee engineering management review" "IEEE Eng. Manag. Rev." abbrev
+      "ieee geoscience and remote sensing letters" "IEEE Geosci. Remote Sens. Lett." abbrev
+      "ieee geoscience and remote sensing magazine" "IEEE Geosci. Remote Sens. Mag." abbrev
+      "ieee industrial electronics magazine" "IEEE Ind. Electron. Mag." abbrev
+      "ieee industry applications magazine" "IEEE Ind. Appl. Mag." abbrev
+      "ieee instrumentation and measurement magazine" "IEEE Instrum. Meas. Mag." abbrev
+      "ieee intelligent systems" "IEEE Intell. Syst." abbrev
+      "ieee intelligent transportation systems magazine" "IEEE Intell. Transp. Syst. Mag." abbrev
+      "ieee internet computing" "IEEE Internet Comput." abbrev
+      "ieee internet of things journal" "IEEE Internet Things J." abbrev
+      "ieee it professional" "IEEE IT Prof." abbrev
+      "ieee journal of biomedical and health informatics" "IEEE J. Biomed. Health Inform." abbrev
+      "ieee journal of emerging and selected topics in industrial electronics"
+        "IEEE J. Emerg. Sel. Topics Ind. Electron." abbrev
+      "ieee journal of emerging and selected topics in power electronics"
+        "IEEE J. Emerg. Sel. Topics Power Electron." abbrev
+      "ieee journal of oceanic engineering" "IEEE J. Ocean. Eng." abbrev
+      "ieee journal of optical communications and networking" "IEEE J. Opt. Commun. Netw." abbrev
+      "ieee journal of photovoltaics" "IEEE J. Photovolt." abbrev
+      "ieee journal of product safety engineering" "IEEE J. Product Safety Eng." abbrev
+      "ieee journal of quantum electronics" "IEEE J. Quantum Electron." abbrev
+      "ieee journal of radio frequency identification" "IEEE J. Radio Freq. Identif." abbrev
+      "ieee journal of robotics and automation" "IEEE J. Robot. Autom." abbrev
+      "ieee journal of selected topics in applied earth observations and remote sensing"
+        "IEEE J. Sel. Topics Appl. Earth Observ. Remote Sens." abbrev
+      "ieee journal of selected topics in quantum electronics" "IEEE J. Sel. Topics Quantum Electron." abbrev
+      "ieee journal of selected topics in signal processing" "IEEE J. Sel. Topics Signal Process." abbrev
+      "ieee journal of solid state circuits" "IEEE J. Solid-State Circuits" abbrev
+      "ieee journal of the electron devices society" "IEEE J. Electron Devices Soc." abbrev
+      "ieee journal of translational engineering in health and medicine" "IEEE J. Transl. Eng. Health Med." abbrev
+      "ieee journal on emerging and selected topics in circuits and systems"
+        "IEEE J. Emerg. Sel. Topics Circuits Syst." abbrev
+      "ieee journal on exploratory solid state computational devices and circuits"
+        "IEEE J. Explor. Solid-State Computat. Devices Circuits" abbrev
+      "ieee journal on multiscale and multiphysics computational techniques"
+        "IEEE J. Multiscale and Multiphys. Comput. Techn." abbrev
+      "ieee journal on selected areas in communications" "IEEE J. Sel. Areas Commun." abbrev
+      "ieee journal on selected areas in information theory" "IEEE J. Sel. Areas Inf. Theory" abbrev
+      "ieee journal on technology in computer aided design" "IEEE J. Technol. Comput. Aided Design" abbrev
+      "ieee magnetics letters" "IEEE Magn. Lett." abbrev
+      "ieee microwave and guided wave letters" "IEEE Microw. Guided Wave Lett." abbrev
+      "ieee microwave and wireless components letters" "IEEE Microw. Wireless Compon. Lett." abbrev
+      "ieee microwave and wireless technology letters" "IEEE Microw. Wireless Technol. Lett." abbrev
+      "ieee microwave magazine" "IEEE Microw. Mag." abbrev
+      "ieee nanotechnology magazine" "IEEE Nanotechnol. Mag." abbrev
+      "ieee network" "IEEE Netw." abbrev
+      "ieee networking letters" "IEEE Netw. Lett." abbrev
+      "ieee open access journal of power and energy" "IEEE Open Access J. Power Energy" abbrev
+      "ieee open journal of antennas and propagation" "IEEE Open J. Antennas Propag." abbrev
+      "ieee open journal of circuits and systems" "IEEE Open J. Circuits Syst." abbrev
+      "ieee open journal of control systems" "IEEE Open J. Control Syst." abbrev
+      "ieee open journal of intelligent transportation systems" "IEEE Open J. Intell. Transp. Syst." abbrev
+      "ieee open journal of power electronics" "IEEE Open J. Power Electron." abbrev
+      "ieee open journal of signal processing" "IEEE Open J. Signal Process." abbrev
+      "ieee open journal of the communications society" "IEEE Open J. Commun. Soc." abbrev
+      "ieee open journal of the computer society" "IEEE Open J. Comput. Soc." abbrev
+      "ieee open journal of the industrial electronics society" "IEEE Open J. Ind. Electron. Soc." abbrev
+      "ieee open journal of vehicular technology" "IEEE Open J. Veh. Technol." abbrev
+      "ieee pervasive computing" "IEEE Pervasive Comput." abbrev
+      "ieee photonics journal" "IEEE Photon. J." abbrev
+      "ieee photonics technology letters" "IEEE Photon. Technol. Lett." abbrev
+      "ieee power and energy magazine" "IEEE Power Energy Mag." abbrev
+      "ieee power and energy technology systems journal" "IEEE Power Energy Technol. Syst. J." abbrev
+      "ieee power electronics letters" "IEEE Power Electron. Lett." abbrev
+      "ieee power electronics magazine" "IEEE Power Electron. Mag." abbrev
+      "ieee power engineering review" "IEEE Power Eng. Rev." abbrev
+      "ieee reviews in biomedical engineering" "IEEE Rev. Biomed. Eng." abbrev
+      "ieee robotics and automation letters" "IEEE Robot. Autom. Lett." abbrev
+      "ieee robotics and automation magazine" "IEEE Robot. Autom. Mag." abbrev
+      "ieee security and privacy" "IEEE Security Privacy" abbrev
+      "ieee sensors journal" "IEEE Sensors J." abbrev
+      "ieee sensors letters" "IEEE Sens. Lett." abbrev
+      "ieee signal processing letters" "IEEE Signal Process. Lett." abbrev
+      "ieee signal processing magazine" "IEEE Signal Process. Mag." abbrev
+      "ieee software" "IEEE Softw." abbrev
+      "ieee solid state circuits letters" "IEEE Solid-State Circuits Lett." abbrev
+      "ieee solid state circuits magazine" "IEEE Solid-State Circuits Mag." abbrev
+      "ieee spectrum" "IEEE Spectr." abbrev
+      "ieee systems journal" "IEEE Syst. J." abbrev
+      "ieee systems man and cybernetics magazine" "IEEE Syst., Man, Cybern. Mag." abbrev
+      "ieee technology and society magazine" "IEEE Technol. Soc. Mag." abbrev
+      "ieee transactions on acoustics speech and signal processing"
+        "IEEE Trans. Acoust., Speech, Signal Process." abbrev
+      "ieee transactions on advanced packaging" "IEEE Trans. Adv. Packag." abbrev
+      "ieee transactions on aerospace and electronic systems" "IEEE Trans. Aerosp. Electron. Syst." abbrev
+      "ieee transactions on affective computing" "IEEE Trans. Affect. Comput." abbrev
+      "ieee transactions on antennas and propagation" "IEEE Trans. Antennas Propag." abbrev
+      "ieee transactions on applied superconductivity" "IEEE Trans. Appl. Supercond." abbrev
+      "ieee transactions on artificial intelligence" "IEEE Trans. Artif. Intell." abbrev
+      "ieee transactions on audio speech and language processing"
+        "IEEE Trans. Audio, Speech, Language Process." abbrev
+      "ieee transactions on automatic control" "IEEE Trans. Autom. Control" abbrev
+      "ieee transactions on automation science and engineering" "IEEE Trans. Autom. Sci. Eng." abbrev
+      "ieee transactions on autonomous mental development" "IEEE Trans. Auton. Mental Develop." abbrev
+      "ieee transactions on big data" "IEEE Trans. Big Data" abbrev
+      "ieee transactions on biomedical circuits and systems" "IEEE Trans. Biomed. Circuits Syst." abbrev
+      "ieee transactions on biomedical engineering" "IEEE Trans. Biomed. Eng." abbrev
+      "ieee transactions on biometrics behavior and identity science"
+        "IEEE Trans. Biom., Behav., Ident. Sci." abbrev
+      "ieee transactions on broadcasting" "IEEE Trans. Broadcast." abbrev
+      "ieee transactions on circuits and systems" "IEEE Trans. Circuits Syst." abbrev
+      "ieee transactions on circuits and systems for artificial intelligence"
+        "IEEE Trans. Circuits Syst. Artif. Intell." abbrev
+      "ieee transactions on circuits and systems for video technology"
+        "IEEE Trans. Circuits Syst. Video Technol." abbrev
+      "ieee transactions on circuits and systems i fundamental theory and applications"
+        "IEEE Trans. Circuits Syst. I, Fundam. Theory Appl." abbrev
+      "ieee transactions on circuits and systems i regular papers"
+        "IEEE Trans. Circuits Syst. I, Reg. Papers" abbrev
+      "ieee transactions on circuits and systems ii analog and digital signal processing"
+        "IEEE Trans. Circuits Syst. II, Analog Digit. Signal Process." abbrev
+      "ieee transactions on circuits and systems ii express briefs"
+        "IEEE Trans. Circuits Syst. II, Exp. Briefs" abbrev
+      "ieee transactions on circuits and systems part i fundamental theory and applications"
+        "IEEE Trans. Circuits Syst. I, Fundam. Theory Appl." abbrev
+      "ieee transactions on circuits and systems part i regular papers"
+        "IEEE Trans. Circuits Syst. I, Reg. Papers" abbrev
+      "ieee transactions on circuits and systems part ii analog and digital signal processing"
+        "IEEE Trans. Circuits Syst. II, Analog Digit. Signal Process." abbrev
+      "ieee transactions on circuits and systems part ii express briefs"
+        "IEEE Trans. Circuits Syst. II, Exp. Briefs" abbrev
+      "ieee transactions on cloud computing" "IEEE Trans. Cloud Comput." abbrev
+      "ieee transactions on cognitive and developmental systems" "IEEE Trans. Cogn. Develop. Syst." abbrev
+      "ieee transactions on cognitive communications and networking" "IEEE Trans. Cogn. Commun. Netw." abbrev
+      "ieee transactions on communications" "IEEE Trans. Commun." abbrev
+      "ieee transactions on components and packaging technologies" "IEEE Trans. Compon. Packag. Technol." abbrev
+      "ieee transactions on components and packaging technology" "IEEE Trans. Compon. Packag. Technol." abbrev
+      "ieee transactions on components packaging and manufacturing technology"
+        "IEEE Trans. Compon., Packag., Manuf. Technol." abbrev
+      "ieee transactions on computational biology and bioinformatics" "IEEE Trans. Comput. Biol. Bioinf." abbrev
+      "ieee transactions on computational imaging" "IEEE Trans. Comput. Imag." abbrev
+      "ieee transactions on computational intelligence and ai in games"
+        "IEEE Trans. Comput. Intell. AI in Games" abbrev
+      "ieee transactions on computational social systems" "IEEE Trans. Comput. Social Syst." abbrev
+      "ieee transactions on computer aided design of integrated circuits and systems"
+        "IEEE Trans. Comput.-Aided Design Integr. Circuits Syst." abbrev
+      "ieee transactions on computers" "IEEE Trans. Comput." abbrev
+      "ieee transactions on consumer electronics" "IEEE Trans. Consum. Electron." abbrev
+      "ieee transactions on control of network systems" "IEEE Trans. Control Netw. Syst." abbrev
+      "ieee transactions on control systems technology" "IEEE Trans. Control Syst. Technol." abbrev
+      "ieee transactions on cybernetics" "IEEE Trans. Cybern." abbrev
+      "ieee transactions on dependable and secure computing" "IEEE Trans. Dependable Secure Comput." abbrev
+      "ieee transactions on device and materials reliability" "IEEE Trans. Device Mater. Rel." abbrev
+      "ieee transactions on dielectrics and electrical insulation" "IEEE Trans. Dielectr. Electr. Insul." abbrev
+      "ieee transactions on education" "IEEE Trans. Educ." abbrev
+      "ieee transactions on electrical insulation" "IEEE Trans. Electr. Insul." abbrev
+      "ieee transactions on electromagnetic compatibility" "IEEE Trans. Electromagn. Compat." abbrev
+      "ieee transactions on electron devices" "IEEE Trans. Electron Devices" abbrev
+      "ieee transactions on electronics packaging manufacturing" "IEEE Trans. Electron. Packag. Manuf." abbrev
+      "ieee transactions on emerging topics in computational intelligence"
+        "IEEE Trans. Emerg. Topics Comput. Intell." abbrev
+      "ieee transactions on emerging topics in computing" "IEEE Trans. Emerg. Topics Comput." abbrev
+      "ieee transactions on energy conversion" "IEEE Trans. Energy Convers." abbrev
+      "ieee transactions on energy markets policy and regulation"
+        "IEEE Trans. Energy Markets, Policy, Regulat." abbrev
+      "ieee transactions on engineering management" "IEEE Trans. Eng. Manag." abbrev
+      "ieee transactions on evolutionary computation" "IEEE Trans. Evol. Comput." abbrev
+      "ieee transactions on field robotics" "IEEE Trans. Field Robot." abbrev
+      "ieee transactions on fuzzy systems" "IEEE Trans. Fuzzy Syst." abbrev
+      "ieee transactions on games" "IEEE Trans. Games" abbrev
+      "ieee transactions on geoscience and remote sensing" "IEEE Trans. Geosci. Remote Sens." abbrev
+      "ieee transactions on green communications and networking" "IEEE Trans. Green Commun. Netw." abbrev
+      "ieee transactions on haptics" "IEEE Trans. Haptics" abbrev
+      "ieee transactions on image processing" "IEEE Trans. Image Process." abbrev
+      "ieee transactions on industrial cyber physical systems" "IEEE Trans. Ind. Cyber-Phys. Syst." abbrev
+      "ieee transactions on industrial electronics" "IEEE Trans. Ind. Electron." abbrev
+      "ieee transactions on industrial informatics" "IEEE Trans. Ind. Informat." abbrev
+      "ieee transactions on industry applications" "IEEE Trans. Ind. Appl." abbrev
+      "ieee transactions on information forensics and security" "IEEE Trans. Inf. Forensics Security" abbrev
+      "ieee transactions on information technology in biomedicine" "IEEE Trans. Inf. Technol. Biomed." abbrev
+      "ieee transactions on information theory" "IEEE Trans. Inf. Theory" abbrev
+      "ieee transactions on instrumentation and measurement" "IEEE Trans. Instrum. Meas." abbrev
+      "ieee transactions on intelligent transportation systems" "IEEE Trans. Intell. Transp. Syst." abbrev
+      "ieee transactions on intelligent vehicles" "IEEE Trans. Intell. Veh." abbrev
+      "ieee transactions on knowledge and data engineering" "IEEE Trans. Knowl. Data Eng." abbrev
+      "ieee transactions on learning technologies" "IEEE Trans. Learn. Technol." abbrev
+      "ieee transactions on machine learning in communications and networking"
+        "IEEE Trans. Mach. Learn. Commun. Netw." abbrev
+      "ieee transactions on magnetics" "IEEE Trans. Magn." abbrev
+      "ieee transactions on medical imaging" "IEEE Trans. Med. Imag." abbrev
+      "ieee transactions on medical robotics and bionics" "IEEE Trans. Med. Robot. Bionics" abbrev
+      "ieee transactions on microwave theory and techniques" "IEEE Trans. Microw. Theory Techn." abbrev
+      "ieee transactions on mobile computing" "IEEE Trans. Mobile Comput." abbrev
+      "ieee transactions on molecular biological and multi scale communications"
+        "IEEE Trans. Mol. Biol. Multi-Scale Commun." abbrev
+      "ieee transactions on multi scale computing systems" "IEEE Trans. Multi-Scale Comput. Syst." abbrev
+      "ieee transactions on multimedia" "IEEE Trans. Multimedia" abbrev
+      "ieee transactions on nanobioscience" "IEEE Trans. Nanobiosci." abbrev
+      "ieee transactions on nanotechnology" "IEEE Trans. Nanotechnol." abbrev
+      "ieee transactions on network and service management" "IEEE Trans. Netw. Service Manag." abbrev
+      "ieee transactions on network science and engineering" "IEEE Trans. Netw. Sci. Eng." abbrev
+      "ieee transactions on networking" "IEEE Trans. Netw." abbrev
+      "ieee transactions on neural networks" "IEEE Trans. Neural Netw." abbrev
+      "ieee transactions on neural networks and learning systems" "IEEE Trans. Neural Netw. Learn. Syst." abbrev
+      "ieee transactions on neural systems and rehabilitation engineering"
+        "IEEE Trans. Neural Syst. Rehabil. Eng." abbrev
+      "ieee transactions on nuclear science" "IEEE Trans. Nucl. Sci." abbrev
+      "ieee transactions on parallel and distributed systems" "IEEE Trans. Parallel Distrib. Syst." abbrev
+      "ieee transactions on pattern analysis and machine intelligence"
+        "IEEE Trans. Pattern Anal. Mach. Intell." abbrev
+      "ieee transactions on plasma science" "IEEE Trans. Plasma Sci." abbrev
+      "ieee transactions on power apparatus and systems" "IEEE Trans. Power App. Syst." abbrev
+      "ieee transactions on power delivery" "IEEE Trans. Power Del." abbrev
+      "ieee transactions on power electronics" "IEEE Trans. Power Electron." abbrev
+      "ieee transactions on power systems" "IEEE Trans. Power Syst." abbrev
+      "ieee transactions on professional communication" "IEEE Trans. Prof. Commun." abbrev
+      "ieee transactions on quantum engineering" "IEEE Trans. Quantum Eng." abbrev
+      "ieee transactions on radiation and plasma medical sciences" "IEEE Trans. Radiat. Plasma Med. Sci." abbrev
+      "ieee transactions on rehabilitation engineering" "IEEE Trans. Rehabil. Eng." abbrev
+      "ieee transactions on reliability" "IEEE Trans. Rel." abbrev
+      "ieee transactions on robotics" "IEEE Trans. Robot." abbrev
+      "ieee transactions on robotics and automation" "IEEE Trans. Robot. Autom." abbrev
+      "ieee transactions on semiconductor manufacturing" "IEEE Trans. Semicond. Manuf." abbrev
+      "ieee transactions on services computing" "IEEE Trans. Services Comput." abbrev
+      "ieee transactions on signal and information processing over networks"
+        "IEEE Trans. Signal Inf. Process. Netw." abbrev
+      "ieee transactions on signal processing" "IEEE Trans. Signal Process." abbrev
+      "ieee transactions on smart grid" "IEEE Trans. Smart Grid" abbrev
+      "ieee transactions on software engineering" "IEEE Trans. Softw. Eng." abbrev
+      "ieee transactions on speech and audio processing" "IEEE Trans. Speech Audio Process." abbrev
+      "ieee transactions on sustainable computing" "IEEE Trans. Sustain. Comput." abbrev
+      "ieee transactions on sustainable energy" "IEEE Trans. Sustain. Energy" abbrev
+      "ieee transactions on systems man and cybernetics" "IEEE Trans. Syst., Man, Cybern." abbrev
+      "ieee transactions on systems man and cybernetics part a systems and humans"
+        "IEEE Trans. Syst., Man, Cybern. A, Syst., Humans" abbrev
+      "ieee transactions on systems man and cybernetics part b cybernetics"
+        "IEEE Trans. Syst., Man, Cybern. B, Cybern." abbrev
+      "ieee transactions on systems man and cybernetics part c applications and reviews"
+        "IEEE Trans. Syst., Man, Cybern. C, Appl. Rev." abbrev
+      "ieee transactions on systems man and cybernetics systems" "IEEE Trans. Syst., Man, Cybern., Syst." abbrev
+      "ieee transactions on technology and society" "IEEE Trans. Technol. Soc." abbrev
+      "ieee transactions on terahertz science and technology" "IEEE Trans. THz Sci. Technol." abbrev
+      "ieee transactions on transportation electrification" "IEEE Trans. Transport. Electrific." abbrev
+      "ieee transactions on ultrasonics ferroelectrics and frequency control"
+        "IEEE Trans. Ultrason., Ferroelectr., Freq. Control" abbrev
+      "ieee transactions on vehicular technology" "IEEE Trans. Veh. Technol." abbrev
+      "ieee transactions on very large scale integration vlsi systems"
+        "IEEE Trans. Very Large Scale Integr. (VLSI) Syst." abbrev
+      "ieee transactions on visualization and computer graphics" "IEEE Trans. Vis. Comput. Graphics" abbrev
+      "ieee transactions on wireless communications" "IEEE Trans. Wireless Commun." abbrev
+      "ieee vehicular technology magazine" "IEEE Veh. Technol. Mag." abbrev
+      "ieee wireless communications" "IEEE Wireless Commun." abbrev
+      "ieee wireless communications letters" "IEEE Wireless Commun. Lett." abbrev
+      "ieee/acm transactions on audio speech and language processing"
+        "IEEE/ACM Trans. Audio, Speech, Language Process." abbrev
+      "ieee/acm transactions on computational biology and bioinformatics"
+        "IEEE/ACM Trans. Comput. Biol. Bioinformatics" abbrev
+      "ieee/acm transactions on networking" "IEEE/ACM Trans. Netw." abbrev
+      "ieee/asme transactions on mechatronics" "IEEE/ASME Trans. Mechatronics" abbrev
+      "ieee/caa journal of automatica sinica" "IEEE/CAA J. Autom. Sinica" abbrev
+      "journal of lightwave technology" "J. Lightw. Technol." abbrev
+      "journal of microelectromechanical systems" "J. Microelectromech. Syst." abbrev
+      "proceedings of the ieee" "Proc. IEEE" abbrev
+      journal.abbrev
+    }
+  if$
+}
+
 %%% journal の整形。
 FUNCTION {format.journal}
 { journal empty$
     { "" }
     { is.kanji.entry
-    { bst.journal.pre.jp journal * bst.journal.post.jp * }
-    { bst.journal.pre journal * bst.journal.post * }
-      if$
-    }
-  if$
-}
-
-%%% book の title の整形。
-FUNCTION {format.book}
-{ title empty$
-    { "" }
-    { is.kanji.entry
-    { bst.book.pre.jp title * bst.book.post.jp * }
-    { bst.book.pre title * bst.book.post * }
+    { bst.journal.pre.jp abbrev.journal * bst.journal.post.jp * }
+    { bst.journal.pre abbrev.journal * bst.journal.post * }
       if$
     }
   if$
@@ -1684,14 +2034,7 @@ FUNCTION {count.number.of.letters}
 
 %%% name を処理する関数
 %
-% format.names は二つの引数をとる。
-%    Name1 Name2 format.names
-%
-% Name2: これは普通の名前が入る (authorフィールドの中身など）。
-% Name1: これは普通の名前か、bysame が入る。
-%
-% bysame は使わない部分では以下のようにする。
-%    "xxx" Name2 format.names
+% format.names は authorフィールドの中身などを引数にとる。
 %
 % 変数
 % nameptr: これは著者番号（何番目の著者かを表す）
@@ -1700,13 +2043,7 @@ FUNCTION {count.number.of.letters}
 % numtrunc: これには bst.max.author.num.display の値を入れる
 % 
 FUNCTION {format.names}
-{ 'sss :=  % こちらに省略されていない名前
-  's :=    % こちらに省略された名前
-
-  s "xxx" =
-    { sss 's := }
-    'skip$
-  if$
+{ 's :=
 
   % nameptr に 1（初期値） を代入
   #1 'nameptr :=
@@ -1725,7 +2062,7 @@ FUNCTION {format.names}
 
   { 
     % Block A starts
-    sss check.kanji.str
+    s check.kanji.str
       % A-1: 日本語含むケースの処理
       { nameptr 'name.num :=        % name.num は次の行の set.alphabet.in.author で利用。
         s set.alphabet.in.author 
@@ -1741,7 +2078,14 @@ FUNCTION {format.names}
             ss 't :=
           }
           % A-1-2: first name が alphabet のケース (つまり、カタカナの外国人名)
-          { nameptr #1 =
+          { s nameptr "{ll}" format.name$ #1 text.prefix$ is.kanji.str$ not
+            % last name も alphabet なら，英語文献と同じ形式にする
+            { bst.first.name.initial #0 =
+                { s nameptr "{ff~}{vv~}{ll}{, jj}" format.name$ 't := }
+                { s nameptr "{f.~}{vv~}{ll}{, jj}" format.name$ 't := }
+              if$
+            }
+            { nameptr #1 =
             % A-1-2-1: first author のケース (last name - first name の order)
             { bst.author.name #0 =
               bst.author.name #1 = or
@@ -1763,6 +2107,8 @@ FUNCTION {format.names}
                   s nameptr "{ff}" format.name$ 'tt :=
                   ss bst.touten.jp * tt * 't := }
               if$
+            }
+          if$
             }
           if$
           }
@@ -1821,7 +2167,7 @@ FUNCTION {format.names}
         namesleft #1 >
 
           % B-1-1: 最後の著者じゃないケース
-          { sss check.kanji.str
+          { s check.kanji.str
               { bst.and.jp  * t * }
               { ", " * t * }
             if$
@@ -1838,7 +2184,7 @@ FUNCTION {format.names}
               }
 
               % B-1-2-2: 最後の著者が others ではないケース
-              { sss check.kanji.str
+              { s check.kanji.str
                   { bst.and.jp * t * }
                   { numnames #2 =
                       % author が二人のケース
@@ -1865,9 +2211,8 @@ FUNCTION {format.names}
 
 % remove successive periods (commas) from author
 FUNCTION {remove.ss.period.auth}
-{ 's := % こちらは bysame で省略された名前
-  'tempc :=  % こちらは元の author (or editor) 名
-  s tempc format.names 'tempa :=
+{ 'tempc :=
+  tempc format.names 'tempa :=
   % For debug
   iscie.debug #0 = not % for debug
      { "tempa = \texttt{" tempa * "}\\" * write$ }
@@ -1898,115 +2243,19 @@ FUNCTION {remove.ss.period.auth}
   if$
 }
 
-FUNCTION {insert.bysame}
-{ 'zz := 
-  bst.pbibtex.version #0 =
-  bst.pbibtex.version #2 = or
-    { is.kanji.entry.author
-       { " \bysamejp{} " }
-       { " \bysame{} " }
-      if$
-    }
-    { zz check.kanji.str.sub
-       { " \bysamejp{} " }
-       { " \bysame{} " }
-      if$
-    }
-  if$
-}
-
-% <prev name list> <new name list> compare.names -> <modified name list>
-% この関数は bst.use.bysame が 2 のときのみ利用する。
-FUNCTION {compare.names.iscie}
-% <一個前の author> <現在の author> を引数にとる。
-{ 's :=
-  'tempa :=
-
-%   "author = " author * "\\" * write$ newline$ % For debug
-%   "current author = " s * "\\" * write$ newline$ % For debug
-%   "prev.author = " tempa * "\\" * write$ newline$ % For dedug
-
-  tempa num.names$ 'len1.iscie :=  % len1 = the number of previous authors
-  s num.names$ 'len2.iscie :=       % len2 = the number of current authors
-
-% len1.iscie := min(len1.iscie,len2.iscie)
-% len1 -> min{the number of previous authors, the number of current authors}
-  len1.iscie len2.iscie >
-    { len2.iscie 'len1.iscie := }
-    { }
-  if$
-
-% start with an empty string, then while the components are the same
-% add "bysame"
-  ""
-  #1 'i.iscie :=
-  % i.iscie > len1.jeon でないなら繰り返し
-  { i.iscie len1.iscie > not }
-    % current author と previous author が等しいか？
-    { tempa i.iscie "{ff }{vv }{ll}{ jj}" format.name$
-      s        i.iscie "{ff }{vv }{ll}{ jj}" format.name$ =
-    % 等しいとき
-    { #1 i.iscie <
-        { " and " * }    % bysame で省略する著者の前につく and 
-        { }
-      if$
-      s insert.bysame *
-      i.iscie #1 + 'i.iscie := }
-    % 等しくないときは len1.iscie にマイナス1を代入 → loop を抜ける。
-    { #-1 'len1.iscie := }
-      if$
-    }
-  while$
-
-  iscie.debug #0 = not % for debug
-     { "i.iscie = " i.iscie int.to.str$ * "\\" * write$ }
-     'skip$
-  if$
-  % i.iscie には「prev.author と等しい author の数 + 1」が入っている。
-
-% add the rest of the second string
-  { i.iscie len2.iscie > not }
-    { #1 i.iscie <
-    % prev.author と同じ author が一人以上いるとき
-    { " and " * }
-    { }
-      if$
-      s i.iscie "{ff }{vv }{ll}{ jj}" format.name$ *
-      i.iscie #1 + 'i.iscie :=
-    }
-  while$
-}
-
 %%% author の整形
 FUNCTION {format.authors}
 { author empty$
     { "" }
-    { bst.use.bysame #2 =
-    % 2 のタイプの bysame を利用するとき。
-    { prev.author.iscie author compare.names.iscie 's :=
+    { author remove.ss.period.auth }
+  if$
+}
 
-      iscie.debug #0 = not % for debug
-        { "prev.author.iscie = \texttt{" prev.author.iscie * "}\\" * write$
-          "\noindent s = \texttt{" s * "}\\" * write$
-        }
-        'skip$
-      if$
-
-      % prev.author.iscie に現在の author を代入しておく
-      author 'prev.author.iscie :=
-    }
-    % bysame を利用しないか、1 のタイプの bysame を利用するときは author を
-    % s に代入。
-    { author 's := }
-      if$
-      % extra.label.bysame に bysame という値が入っているか？
-      extra.label.bysame "bysame" =
-    % Yes なら bysame を挿入。
-    { author insert.bysame }
-    % No なら ? を返す。
-    { author s remove.ss.period.auth }
-      if$
-    }
+%%% 英語文献の編者を表す文字列 (人数に応じて変える)
+FUNCTION {editor.mark}
+{ editor num.names$ #1 >
+    { bst.editors }
+    { bst.editor }
   if$
 }
 
@@ -2014,73 +2263,12 @@ FUNCTION {format.authors}
 FUNCTION {format.editors}
 { editor empty$
     { "" }
-    { bst.use.bysame #2 =
-    { prev.author.iscie editor compare.names.iscie 's :=
-      iscie.debug #0 = not
-        { "prev.author.iscie = \texttt{" prev.author.iscie * "}\\" * write$ % for debug
-          "\noindent s = \texttt{" s * "}\\" * write$ % for debug
-        }
-        'skip$
-      if$
-      editor 'prev.author.iscie :=
-    }
-    { editor 's := }
-      if$
-      % extra.label.bysame に bysame という値が入っているか？
-      extra.label.bysame "bysame" =
-    % Yes なら bysame.check に 1 を代入し、bysame を挿入
-    { #1 'bysame.check :=
-      editor insert.bysame }
-    { editor s remove.ss.period.auth }
-      if$
-      editor num.names$ #1 >
-        { editor check.kanji.str
-            { bst.editor.jp * }
-            { bst.editors * }
-          if$
-        }
-        { editor check.kanji.str
-            { bst.editor.jp * }
-            { bst.editor * }
-          if$
-        }
-      if$
-    }
-  if$
-}
-
-%%% author の整形
-FUNCTION {format.authors.alt}
-{ author empty$
-    { "" }
-    % extra.label.bysame に bysame という値が入っているか？
-    { extra.label.bysame "bysame" =
-    % Yes なら bysame を挿入
-    { author insert.bysame }
-    { author check.kanji.str
-        { bst.author.pre.jp "xxx" author format.names * bst.author.post.jp * }
-        { bst.author.pre "xxx" author format.names * bst.author.post * }
-      if$
-    }
-      if$
-    }
-  if$
-}
-
-%%% editor の整形
-FUNCTION {format.editors.alt}
-{ editor empty$
-    { "" }
-    % extra.label.bysame に bysame という値が入っているか？
-    { extra.label.bysame "bysame" =
-    % Yes なら bysame.check に 1 を代入し、bysame を挿入
-    { #1 'bysame.check :=
-      editor insert.bysame }
+    % 「名前 (Eds.): 」「名前 (編): 」の順に付ける．
     { editor check.kanji.str
-        { bst.author.pre.jp "xxx" editor format.names * }
-        { bst.author.pre "xxx" editor format.names * bst.author.post * }
-      if$
-    }
+    { bst.author.pre.jp editor format.names *
+      bst.kakko.jp * bst.editor.jp * bst.kokka.jp * bst.author.post.jp * }
+    { bst.author.pre editor format.names *
+      " (" * editor.mark * ")" * bst.author.post * }
       if$
     }
   if$
@@ -2090,18 +2278,25 @@ FUNCTION {format.editors.alt}
 FUNCTION {format.editors.x}
 { editor empty$
     { "" }
-    { "xxx" editor format.names 
-      editor num.names$ #1 >
-    { editor check.kanji.str
-        { bst.editor.jp * }
-        { bst.editors * }
+    { is.kanji.entry
+    { bst.kakko.jp editor format.names *
+      bst.kakko.jp * bst.editor.jp * bst.kokka.jp * bst.kokka.jp * }
+    { " (" editor format.names * ", " * editor.mark * ")" * }
       if$
     }
-    { editor check.kanji.str
-        { bst.editor.jp * }
-        { bst.editor * }
-      if$
-    }
+  if$
+}
+
+%%% 題名の最後のピリオド（句点）を除去する関数．後に「;」などが付くため．
+FUNCTION {remove.title.period}
+{ 's :=
+  s #-1 #1 substring$ "." =
+  s #-1 #2 substring$ ".." = not and
+    { s #-2 global.max$ substring$ }
+    { s #-1 #3 substring$ "。" =
+      s #-1 #3 substring$ "．" = or
+        { s #-4 global.max$ substring$ }    % UTF-8 の句読点は3バイト
+        { s }
       if$
     }
   if$
@@ -2143,11 +2338,15 @@ FUNCTION {remove.irrelevant.period.comma}
   if$
 }
 
-%%% 最後についている「，」、「、」、「．」、「．」を除去する関数 (邦訳書用)
+%%% 最後についている「, 」、「，」、「、」、「．」、「．」を除去する関数 (邦訳書用)
 FUNCTION {remove.irrelevant.kutoten}
 { 's :=
+  s #-1 #2 substring$ ", " =
+    { s #-3 global.max$ substring$ 's := }
+    'skip$
+  if$
   s empty$
-    { "" * }
+    { "" }
     { bst.pbibtex.version #2 =
     { s #-1 #1 substring$ "、" =
       s #-1 #1 substring$ "，" = or
@@ -2161,7 +2360,7 @@ FUNCTION {remove.irrelevant.kutoten}
       s #-1 #3 substring$ "，" = or
       s #-1 #3 substring$ "。" = or
       s #-1 #3 substring$ "．" = or
-         { s #-6 global.max$ substring$ "" * }
+         { s #-4 global.max$ substring$ "" * }    % UTF-8 の句読点は3バイト
         { s }
       if$
     }
@@ -2201,8 +2400,8 @@ FUNCTION {remove.irrelevant.pre.kutoten}
 %%% title の整形
 FUNCTION {format.title.sub}
 { bst.title.lower.case #0 =
-     { bst.title.pre title * bst.title.post * }
-     { bst.title.pre title "t" change.case$ * bst.title.post * }
+     { bst.title.pre title remove.title.period * bst.title.post * }
+     { bst.title.pre title remove.title.period "t" change.case$ * bst.title.post * }
   if$
 }
 
@@ -2211,9 +2410,27 @@ FUNCTION {format.title}
   bst.hide.title #0 = not or
     { "" }
     { is.kanji.entry
-      { bst.title.pre.jp title * bst.title.post.jp * }
+      { bst.title.pre.jp title remove.title.period * bst.title.post.jp * }
       { format.title.sub remove.irrelevant.period.comma }
      if$
+    }
+  if$
+}
+
+%%% book の title の整形。
+FUNCTION {format.book}
+{ title empty$
+    { "" }
+    { is.kanji.entry
+    { bst.book.pre.jp title remove.title.period * bst.book.post.jp * }
+    { bst.book.pre
+      % 「Proc. of ... Conf.」のような略語のピリオドは残す．
+      type$ "proceedings" =
+        { title }
+        { title remove.title.period }
+      if$
+      * bst.book.post * }
+      if$
     }
   if$
 }
@@ -2223,18 +2440,6 @@ FUNCTION {format.jtitle}
 { jtitle empty$
     { "" }
     { bst.book.pre.jp jtitle * bst.book.post.jp * }
-  if$
-}
-
-%%% misc の title の処理
-FUNCTION {format.misc.title}
-{ title empty$
-    { "" }
-    { is.kanji.entry
-      { bst.title.pre.jp title * bst.title.post.jp * }
-      { bst.title.pre title * bst.title.post * }
-     if$
-    }
   if$
 }
 
@@ -2275,185 +2480,13 @@ FUNCTION {n.dashify}
   while$
 }
 
-%%% 与えられた数を漢数字に変換: 0->〇, 1->一, 2->二,..., 9->九 という対応関係。
-%%% さらに、"-" は縦棒に変換する。
-FUNCTION {convert.num.kanji}
-{ 's :=
-  s "1" =
-    { "一" }
-    { s "2" =
-    { "二" }
-    { s "3" =
-        { "三" }
-        { s "4" =
-        { "四" }
-        { s "5" =
-            { "五" }
-            { s "6" =
-            { "六" }
-            { s "7" =
-                { "七" }
-                { s "8" =
-                { "八" }
-                { s "9" =
-                    { "九" }
-                    { s "0" =
-                    { "〇" }
-                    { s "-" =
-                       { "\tatebo{}" }
-                       { s }
-                      if$
-                    }
-                      if$
-                    }
-                if$
-                }
-                if$
-                }
-            if$
-            }
-            if$
-            }
-        if$
-        }
-        if$
-        }
-    if$
-    }
-    if$
-    }
-  if$
-}
-
-%%% 半角の alphabet を全角の alphabet に変更する関数 (a-j までのみ)。
-FUNCTION {convert.alphabet.zenkaku}
-{ 's :=
-  s "a" =
-    { "ａ" }
-    { s "b" =
-    { "ｂ" }
-    { s "c" =
-        { "ｃ" }
-        { s "d" =
-        { "ｄ" }
-        { s "e" =
-            { "ｅ" }
-            { s "f" =
-            { "ｆ" }
-            { s "g" =
-                { "ｇ" }
-                { s "h" =
-                { "ｈ" }
-                { s "i" =
-                    { "ｉ" }
-                    { s "j" =
-                    { "ｊ" }
-                    { s }
-                    if$
-                    }
-                if$
-                }
-                if$
-                }
-            if$
-            }
-            if$
-            }
-        if$
-        }
-        if$
-        }
-    if$
-    }
-    if$
-    }
-  if$
-}
-
-%%% year を漢数字に変換
-FUNCTION{convert.year.kanji}
-{ 't :=
-  %% bst.kansuji.jp が非ゼロでかつ，t が漢字じゃないのなら，漢字に変換
-  bst.kansuji.jp #0 = not t is.kanji.str$ not and 
-     { "" 'tt :=
-       { t empty$ not }
-       { tt t #1 #1 substring$ convert.num.kanji convert.alphabet.zenkaku * 'tt :=
-     t #2 global.max$ substring$ 't := }
-       while$
-     }
-     { t 'tt := }
-  if$
- tt
-}
-
-%%% bst.kansuji.jp が非ゼロのとき、数字を漢数字に変換する関数。
-FUNCTION{convert.num}
-{ 't :=
-  bst.kansuji.jp #0 = t is.kanji.str$ or
-     { t 'tt := }
-     { "" 'tt :=
-       { t empty$ not }
-       { t #1 #1 substring$ convert.num.kanji 'ss :=
-     tt ss * 'tt :=
-     t #2 global.max$ substring$ 't :=
-     }
-       while$
-     }
-  if$
- tt
-}
-
-%% 変数定義
-STRINGS { da db dc dd }
-%% pages の "--" を "-" に変換する．
-FUNCTION {remove.duplicate.dash}
-{ 'da :=
-  "" 'db :=
-  "" 'dc :=
-  "" 'dd :=
-  { da empty$ not }
-  { da #1 #1 substring$ 'db :=
-    db "-" = dc "-" = and
-       'skip$
-       { dd db * 'dd := }
-    if$
-    db 'dc :=
-    da #2 global.max$ substring$ 'da :=
-  }
-  while$
-  dd
-}
-
-%%% bst.kansuji.jp が非ゼロのとき、pages を漢数字に変換する関数。
-FUNCTION{convert.num.pages}
-{ 't :=
-  bst.kansuji.jp #0 = t is.kanji.str$ or
-     { t 'tt := }
-     { "" 'tt :=
-       t remove.duplicate.dash 't :=
-       { t empty$ not }
-       { t #1 #1 substring$ convert.num.kanji 'ss :=
-     tt ss * 'tt :=
-     t #2 global.max$ substring$ 't :=
-     }
-       while$
-     }
-  if$
- tt
-}
-
 %%% year の処理
 FUNCTION {format.year}
 { year empty$
     { "there's no year in " cite$ * warning$
       "" }
     { is.kanji.entry
-    { bst.kansuji.jp #0 =
-       { bst.year.pre.jp year * extra.label * bst.year.post.jp * }
-       { bst.year.pre.jp year convert.year.kanji *
-         extra.label convert.alphabet.zenkaku * bst.year.post.jp * }
-      if$
-    }
+    { bst.year.pre.jp year * extra.label * bst.year.post.jp * }
     { bst.year.pre year * extra.label * bst.year.post * }
       if$
     }
@@ -2465,20 +2498,13 @@ FUNCTION {format.year}
 % { pages empty$
 %     { "" }
 %     { is.kanji.entry
-%     { bst.page.pre.jp pages convert.num.pages * bst.page.post.jp * }
+%     { bst.page.pre.jp pages * bst.page.post.jp * }
 %     { bst.pages.pre pages * bst.pages.post * }
 %       if$
 %     }
 %   if$
 % }
-FUNCTION {format.book.pages}
-{ pages empty$
-    { "" }
-    { bst.pages.pre pages * bst.pages.post * }
-  if$
-}
-
-%%% 10文字以下なら前に tie を付ける．
+%%% 10文字以下なら前に tie を付ける．その前の文字列 (bst.pages.pre など) との連結も行う．
 FUNCTION {tie.or.space.connect}
 { duplicate$ text.length$ #11 <
     { "~" }
@@ -2499,14 +2525,14 @@ FUNCTION {format.bvolume}
 { volume empty$
     { "" }
     { is.kanji.entry
-    { bst.volume.pre.jp volume convert.num * bst.volume.post.jp * }
+    { bst.volume.pre.jp volume * bst.volume.post.jp * }
     { bst.volume.pre volume * bst.volume.post * }
       if$
       series empty$
     'skip$
     %% series もあるとき
     { is.kanji.entry
-       { bst.series.pre.jp * series convert.num * bst.series.post.jp * }
+       { bst.series.pre.jp * series * bst.series.post.jp * }
        { " of " * series * bst.series.post * }
       if$
     }
@@ -2520,7 +2546,7 @@ FUNCTION {output.series}
 { series empty$
     { "" }
     { is.kanji.entry
-    { bst.series.pre.jp series convert.num * bst.series.post.jp * }
+    { bst.series.pre.jp series * bst.series.post.jp * }
     { bst.series.pre series * bst.series.post * }
       if$
     }
@@ -2542,15 +2568,15 @@ FUNCTION {format.number.series}
     % number is not empty$
     { series empty$
         { is.kanji.entry
-        { bst.number.pre.jp number convert.num * bst.number.post.jp * }
+        { bst.number.pre.jp number * bst.number.post.jp * }
         { bst.number.pre number * bst.number.post * }
           if$
         }
         % series is not empty.  日本語と英語で順序逆にする。
         { is.kanji.entry
-        { bst.series.pre.jp series convert.num * bst.series.post.jp *
-          bst.number.pre.jp * number convert.num * bst.number.post.jp * }
-        { bst.in bst.series.pre * series * bst.series.post *
+        { bst.series.pre.jp series * bst.series.post.jp *
+          bst.number.pre.jp * number * bst.number.post.jp * }
+        { bst.series.pre series * bst.series.post *
           bst.number.pre * number * bst.number.post * }
           if$
         }
@@ -2612,9 +2638,25 @@ FUNCTION {eng.ord}
    if$
 }
 
+% edition が「3」「3rd」「3rd ed.」「3rd edition」のような単純な数字か判断する．
+% 「2nd revised」のように他の情報があるときは 0 を返す．
+FUNCTION {edition.is.simple}
+{ edition extract.num text.length$ 'len :=
+  edition "l" change.case$ len #1 + global.max$ substring$ 't :=
+  t #1 #2 substring$ 'tt :=
+  tt "st" = tt "nd" = or tt "rd" = or tt "th" = or
+    { t #3 global.max$ substring$ 't := }
+    'skip$
+  if$
+  t "" = t " ed" = or t " ed." = or t " edition" = or
+}
+
 % edition entry の first, second 等を 1st, 2nd に変換する (from jfm.bst)。
 FUNCTION {convert.edition}
-{ edition extract.num "l" change.case$ 's :=
+{ edition.is.simple
+    { edition extract.num "l" change.case$ 's := }
+    { edition "l" change.case$ 's := }
+  if$
   s "first" = s "1" = or
     { bst.first }
     { s "second" = s "2" = or
@@ -2625,7 +2667,7 @@ FUNCTION {convert.edition}
         { bst.fourth }
         { s "fifth" = s "5" = or
             { bst.fifth }
-            { s #1 #1 substring$ is.num
+            { s #1 #1 substring$ is.num edition.is.simple and
             { s eng.ord }
             { edition }
               if$
@@ -2753,10 +2795,17 @@ FUNCTION {format.edition}
 { edition empty$
     { "" }
     { is.kanji.entry
-    { bst.edition.pre.jp edition convert.num * bst.edition.post.jp * }
-    { output.state mid.sentence =
-        { bst.edition.pre convert.edition "l" change.case$ * bst.edition.post * }
-        { bst.edition.pre convert.edition "t" change.case$ * bst.edition.post * }
+    { edition #1 #1 substring$ is.num
+        { bst.edition.pre.jp edition extract.num * bst.edition.post.jp * }
+        % 「改訂版」のように数字で始まらないときはそのまま表示する．
+        { bst.touten.jp edition * }
+      if$
+    }
+    { convert.edition 'tempa :=
+      tempa "l" change.case$ #-1 #7 substring$ "edition" =
+      tempa "l" change.case$ #-1 #3 substring$ "ed." = or
+        { bst.edition.pre tempa * }
+        { bst.edition.pre tempa "l" change.case$ * bst.edition.post * }
       if$
     }
       if$
@@ -2771,7 +2820,7 @@ FUNCTION {format.month}
   bst.hide.month #0 = not or
     { "" }
     { is.kanji.entry
-    { bst.month.pre.jp month convert.month convert.month.kanji convert.num * bst.month.post.jp * }
+    { bst.month.pre.jp month convert.month convert.month.kanji * bst.month.post.jp * }
     { bst.month.pre month convert.month * bst.month.post * }
       if$
     }
@@ -2815,8 +2864,8 @@ FUNCTION { multi.page.check }
 %     { "" }
 %     { is.kanji.entry
 %     { pages multi.page.check
-%       { bst.page.pre.jp pages n.dashify convert.num.pages * bst.page.post.jp * }
-%       { bst.page.pre.jp pages convert.num.pages * bst.page.post.jp * }
+%       { bst.page.pre.jp pages n.dashify * bst.page.post.jp * }
+%       { bst.page.pre.jp pages * bst.page.post.jp * }
 %      if$
 %     }
 %     { pages multi.page.check
@@ -2832,11 +2881,21 @@ FUNCTION {format.pages}
 { pages empty$
     { "" }
     { pages multi.page.check
-        { bst.pages.pre pages n.dashify tie.or.space.connect * bst.pages.post }
-        { bst.page.pre pages tie.or.space.connect * bst.page.post }
+        { bst.pages.pre pages n.dashify tie.or.space.connect bst.pages.post * }
+        { pages #1 #1 substring$ is.num
+            { bst.page.pre pages tie.or.space.connect bst.page.post * }
+            % e38864 のような論文番号には p. を付けない．
+            { ", " pages * }
+          if$
+        }
       if$
     }
   if$
+}
+
+%%% book の page の処理
+FUNCTION {format.book.pages}
+{ format.pages
 }
 
 %%% number を整形
@@ -2846,7 +2905,7 @@ FUNCTION {format.number}
   bst.hide.number #0 = not or
     { "" }
     { is.kanji.entry
-    { bst.number.pre.jp number convert.num * bst.number.post.jp * }
+    { bst.number.pre.jp number * bst.number.post.jp * }
     { bst.number.pre number * bst.number.post * }
       if$
     }
@@ -2858,7 +2917,7 @@ FUNCTION {format.volume}
 { volume empty$
     'skip$
     { is.kanji.entry
-    { bst.volume.pre.jp volume convert.num * bst.volume.post.jp * }
+    { bst.volume.pre.jp volume * bst.volume.post.jp * }
     { bst.volume.pre volume * bst.volume.post * }
       if$
       bst.year.position #3 =
@@ -2934,15 +2993,15 @@ FUNCTION {format.vol.num.pages}
 FUNCTION {format.chapter}
 { chapter empty$
     { "" }
-    { type empty$
+    { type empty$ type$ "techreport" = or    % techreport の type は報告書の種別
     % { is.kanji.entry  % jecon.bst では日本語と英語で区別していた
-    %     { bst.chapter.pre.jp chapter convert.num * bst.chapter.post.jp * }
+    %     { bst.chapter.pre.jp chapter * bst.chapter.post.jp * }
     %     { bst.chapter.pre chapter tie.or.space.connect * bst.chapter.post }
     %   if$
     % }
-    { bst.chapter.pre chapter tie.or.space.connect * bst.chapter.post }
+    { bst.chapter.pre chapter tie.or.space.connect bst.chapter.post * }
     { is.kanji.entry
-        { bst.touten.jp * type " " * chapter convert.num * }
+        { bst.touten.jp * type " " * chapter * }
         { ", " * type " " * chapter * }
       if$
     }
@@ -2971,18 +3030,11 @@ FUNCTION {format.chapter.pages}
 FUNCTION {format.in.ed.booktitle}
 { booktitle empty$
     { "" }
-    { editor empty$
     { is.kanji.entry
-        { format.btitle remove.pre.comma.period }
-        { bst.in format.btitle * }
+    { format.btitle remove.pre.comma.period }
+    { bst.in format.btitle * }
       if$
-    }
-    { is.kanji.entry
-        { format.editors.x "" * format.btitle * }
-        { bst.in format.editors.x * " " * format.btitle * }
-      if$
-    }
-      if$
+      format.editors.x *
     }
   if$
 }
@@ -2992,13 +3044,13 @@ FUNCTION {format.translator}
 { kanyaku empty$
    { translator empty$
       { "" }
-      { bst.translator.pre.jp "xxx" translator format.names * bst.translator.post.jp * }
+      { bst.translator.pre.jp translator format.names * bst.translator.post.jp * }
     if$
    }
    { translator empty$
-      { bst.kanyaku.pre.jp "xxx" kanyaku format.names * bst.kanyaku.post.jp * }
-      { bst.kanyaku.pre.jp "xxx" kanyaku format.names * bst.kanyaku.post.jp * 
-    bst.translator.pre.jp * "xxx" translator format.names * bst.translator.post.jp * }
+      { bst.kanyaku.pre.jp kanyaku format.names * bst.kanyaku.post.jp * }
+      { bst.kanyaku.pre.jp kanyaku format.names * bst.kanyaku.post.jp * 
+    bst.translator.pre.jp * translator format.names * bst.translator.post.jp * }
      if$
    }
   if$
@@ -3052,6 +3104,26 @@ FUNCTION {format.organization}
   if$
 }
 
+%%% 出版社の地名の整形。
+FUNCTION {format.publisher.address}
+{ bst.hide.publisher.address
+    { "" }
+    { format.address }
+  if$
+}
+
+%%% 著者の代わりに表示する organization の整形。
+FUNCTION {format.organization.author}
+{ organization empty$
+    { "" }
+    { is.kanji.entry
+    { bst.author.pre.jp organization * bst.author.post.jp * }
+    { bst.author.pre organization * bst.author.post * }
+      if$
+    }
+  if$
+}
+
 %% publisher と address を出力する関数
 FUNCTION {output.publisher.address}
 { address empty$
@@ -3059,8 +3131,8 @@ FUNCTION {output.publisher.address}
     % 日本語、英語で publisher と address の順序が逆
     { is.kanji.entry
     { format.publisher "publisher" output.check.nocomma
-      format.address output.nocomma }
-    { format.address output.nocomma
+      format.publisher.address output.nocomma }
+    { format.publisher.address output.nocomma
       format.publisher "publisher" output.check.nocomma }
       if$
     }
@@ -3092,12 +3164,12 @@ FUNCTION {output.address.organization.publisher}
     %% organization is empty
     { publisher empty$
         %% publisher is empty
-        { format.address output.nocomma }
+        { format.publisher.address output.nocomma }
         %% publisher is not empty
         { is.kanji.entry
         { format.publisher "publisher" output.check.nocomma
-          format.address output.nocomma }
-        { format.address output.nocomma
+          format.publisher.address output.nocomma }
+        { format.publisher.address output.nocomma
           format.publisher "publisher" output.check.nocomma }
           if$
         }
@@ -3107,14 +3179,14 @@ FUNCTION {output.address.organization.publisher}
     { publisher empty$
         %% publisher is empty
         { format.organization "organization" output.check.nocomma
-          format.address output.nocomma }
+          format.publisher.address output.nocomma }
         %% publisher is not empty
         { is.kanji.entry
         { format.organization "organization" output.check.nocomma
           format.publisher "publisher" output.check.nocomma
-          format.address output.nocomma }
+          format.publisher.address output.nocomma }
         { format.organization "organization" output.check.nocomma
-          format.address output.nocomma
+          format.publisher.address output.nocomma
           format.publisher "publisher" output.check.nocomma }
           if$
         }
@@ -3139,17 +3211,22 @@ FUNCTION {empty.misc.check}
 FUNCTION {format.thesis.type}
 { type empty$
     'skip$
-    { pop$ " " type * }
+    { pop$ type }
   if$
 }
 
 FUNCTION {format.tr.number}
 { type empty$
-    { "Technical Report" }
-    { " " type * }
+    { is.kanji.entry
+    { bst.techrep.jp }
+    { bst.techrep }
+      if$
+    }
+    { type }
   if$
   number empty$
-    { "t" change.case$ }
+  bst.hide.number #0 = not or
+    'skip$
     { number tie.or.space.connect }
   if$
 }
@@ -3209,69 +3286,202 @@ FUNCTION {format.hoyakusho}
     { bst.touten.jp }
     { ", " }
       if$
-      bst.hoyakusho.pre.jp * 
+      bst.hoyakusho.pre.jp *
+      % 空でない項目の後にだけ読点を付け，最後の読点は後で除去する．
       jauthor empty$
-    { jkanyaku empty$
-        { "" * }
-        { "xxx" jkanyaku format.names * "監訳" * }
+    'skip$
+    { jauthor format.names * "訳" * bst.touten.jp * }
       if$
-    }
-    { "xxx" jauthor format.names * "訳" *
       jkanyaku empty$
-        { "" * }
-        { bst.touten.jp * "xxx" jkanyaku format.names * "監訳" * }
-      if$
-    }
+    'skip$
+    { jkanyaku format.names * "監訳" * bst.touten.jp * }
       if$
       jtitle empty$
-    { "" * }
-    { bst.touten.jp format.jtitle * bst.touten.jp * remove.irrelevant.pre.kutoten * }
+    'skip$
+    { format.jtitle * bst.touten.jp * }
       if$
       jpublisher empty$
-    { "" * }
+    'skip$
     { jpublisher * bst.touten.jp * }
       if$
       jyear empty$
-    { "" * }
-    { "" * jyear convert.year.kanji * "年" * bst.touten.jp * }
+    'skip$
+    { jyear * "年" * bst.touten.jp * }
       if$
       jnote empty$
-        { "" * }
-        { "" * jnote *}
+    'skip$
+    { jnote * }
       if$
       remove.irrelevant.kutoten bst.hoyakusho.post.jp *
     }
   if$
 }
 
-FUNCTION {format.url}
-{ url empty$
-    { "" }
-    { type$ "online" = bst.show.url or
-    { is.kanji.entry
-        { bst.url.pre.jp url * bst.url.post.jp *
-        access empty$
-            { "" * }
-            { bst.access.pre.jp * access * bst.access.post.jp * }
-        if$
-        }
-        { bst.url.pre url * bst.url.post *
-        access empty$
-            { "" * }
-            { bst.access.pre * access * bst.access.post * }
-        if$
-        }
+%%% <文字列> <探す文字列> contains.str -> 含まれていれば 1，いなければ 0
+FUNCTION {contains.str}
+{ 'ss :=
+  't :=
+  #0 'int :=
+  { t empty$ int or not }
+    { t #1 ss text.length$ substring$ ss =
+    { #1 'int := }
+    { t #2 global.max$ substring$ 't := }
       if$
     }
+  while$
+  int
+}
+
+%%% eprint の番号．先頭の「arXiv:」は除く．eprint フィールドがないときは，
+%%% volume = {abs/1706.03762} のように書かれた番号を使う (Semantic Scholar などの形式)．
+FUNCTION {eprint.number}
+{ eprint empty$
+    { volume empty$
     { "" }
+    { volume #1 #4 substring$ "abs/" =
+        { volume #5 global.max$ substring$ }
+        { "" }
+      if$
+    }
+      if$
+    }
+    { eprint #1 #6 substring$ "l" change.case$ "arxiv:" =
+    { eprint #7 global.max$ substring$ }
+    { eprint }
       if$
     }
   if$
 }
 
-FUNCTION {format.doi}
-{ doi empty$ bst.show.doi not or
+%%% eprint の公開元．指定がなければ arXiv とみなす．
+FUNCTION {eprint.archive}
+{ archiveprefix empty$
+    { eprinttype empty$
+    { "arXiv" }
+    { eprinttype }
+      if$
+    }
+    { archiveprefix }
+  if$
+}
+
+%%% eprint を表示するか判断する関数
+FUNCTION {eprint.is.shown}
+{ eprint.number empty$ bst.show.eprint not or
+    { #0 }
+    % 論文の URL が入っているケースを除く
+    { eprint.number #1 #4 substring$ "http" =
+    { #0 }
+    % howpublished に同じ番号が書かれているケースを除く
+    { howpublished empty$
+        { #1 }
+        { howpublished eprint.number contains.str not }
+      if$
+    }
+      if$
+    }
+  if$
+}
+
+%%% arXiv の番号を表示するか判断する関数
+FUNCTION {arxiv.is.shown}
+{ eprint.is.shown
+    { eprint.archive "l" change.case$ "arxiv" = }
+    { #0 }
+  if$
+}
+
+%%% journal が arXiv か判断する関数．CoRR は arXiv の計算機科学の分野の名前．
+FUNCTION {journal.is.arxiv}
+{ journal empty$
+    { #0 }
+    { journal "l" change.case$ 't :=
+      t "corr" =
+      t #1 #5 substring$ "arxiv" = or
+    }
+  if$
+}
+
+%%% @article の journal の代わりに eprint を表示するか判断する関数
+FUNCTION {article.is.eprint}
+{ journal empty$
+    'eprint.is.shown
+    { arxiv.is.shown journal.is.arxiv and }
+  if$
+}
+
+FUNCTION {format.eprint}
+{ eprint.is.shown
+    { arxiv.is.shown
+    { bst.arxiv.pre eprint.number * }
+    { eprint.archive ":" * eprint.number * }
+      if$
+    }
     { "" }
+  if$
+}
+
+%%% @article の journal の整形
+FUNCTION {format.journal.eprint}
+{ article.is.eprint
+    'format.eprint
+    { journal.is.arxiv
+    { journal }    % 雑誌名ではないので，斜体にしない
+    'format.journal
+      if$
+    }
+  if$
+}
+
+%%% DOI があるか判断する関数．arXiv の番号と重複する DOI は，ないものとして扱う．
+FUNCTION {doi.is.available}
+{ doi empty$ bst.show.doi not or
+    { #0 }
+    { arxiv.is.shown
+    { doi "10.48550/" contains.str not }
+    { #1 }
+      if$
+    }
+  if$
+}
+
+%%% URL を表示するか判断する関数
+FUNCTION {url.is.shown}
+{ url empty$
+    { #0 }
+    { arxiv.is.shown
+    { url "arxiv.org/" contains.str }
+    { #0 }
+      if$
+    { #0 }    % arXiv の番号と重複する URL
+    { type$ "online" = bst.show.url or
+      % DOI だけを表示するケースを除く
+      doi.is.available not bst.url.doi #2 = not or and
+    }
+      if$
+    }
+  if$
+}
+
+%%% DOI を表示するか判断する関数
+FUNCTION {doi.is.shown}
+{ doi.is.available
+    { url.is.shown not bst.url.doi #1 = not or }
+    { #0 }
+  if$
+}
+
+FUNCTION {format.url}
+{ is.kanji.entry
+    { bst.url.pre.jp url * bst.url.post.jp * }
+    { bst.url.pre url * bst.url.post * }
+  if$
+}
+
+FUNCTION {format.doi}
+{ % doi が URL の形で書かれているときは，そのまま使う．
+  doi #1 #4 substring$ "http" =
+    { "\url{" doi * "}" * }
     { is.kanji.entry
     { bst.doi.pre.jp doi * bst.doi.post.jp * }
     { bst.doi.pre doi * bst.doi.post * }
@@ -3280,21 +3490,130 @@ FUNCTION {format.doi}
   if$
 }
 
+FUNCTION {comma.by.lang}
+{ is.kanji.entry
+    { bst.touten.jp }
+    { ", " }
+  if$
+}
+
+%%% howpublished の後に eprint を表示する．
+FUNCTION {format.howpublished.eprint}
+{ howpublished empty$ eprint.is.shown not or
+    { "" }
+    'comma.by.lang
+  if$
+  format.eprint *
+}
+
+%%% URL と DOI を表示する．howpublished か eprint があるときは，その後に区切りを付ける．
 FUNCTION {format.url.doi}
-{ url empty$
-    { format.doi }
-    { doi empty$
-    { format.url }
-    { bst.url.doi #0 =
-        { format.url output.nocomma
-          format.doi }
-        { bst.url.doi #1 =
-        { format.url } 
-        { format.doi }
+{ howpublished empty$ eprint.is.shown not and
+    { "" }
+    { url.is.shown doi.is.shown or
+    'comma.by.lang
+    { "" }
+      if$
+    }
+  if$
+  url.is.shown
+    { format.url *
+      doi.is.shown
+    { comma.by.lang * }
+    'skip$
+      if$
+    }
+    'skip$
+  if$
+  doi.is.shown
+    { format.doi * }
+    'skip$
+  if$
+}
+
+%%% URL にアクセスした日付．発行年の後に表示する．
+FUNCTION {format.access}
+{ access empty$ url.is.shown not or
+    { "" }
+    { is.kanji.entry
+    { bst.access.pre.jp access * bst.access.post.jp * }
+    { bst.access.pre access * bst.access.post * }
+      if$
+    }
+  if$
+}
+
+%%% misc、online、booklet、unpublished の title の処理．後に続く項目がないときは「;」を付けない．
+FUNCTION {format.misc.title}
+{ title empty$
+    { "" }
+    { type$ "unpublished" =
+    { eprint.is.shown not }
+    { howpublished empty$
+      type$ "booklet" =
+        { address empty$ }
+        { type$ "patent" =
+        { number empty$ }
+        { url.is.shown doi.is.shown or eprint.is.shown or not }
           if$
         }
       if$
+      and
     }
+      if$
+      'int :=
+      is.kanji.entry
+      { bst.title.pre.jp title remove.title.period *
+    int { "" } { bst.title.post.jp } if$ * }
+      { bst.title.pre title remove.title.period *
+    int { "" } { bst.title.post } if$ * }
+     if$
+    }
+  if$
+}
+
+%%% 特許番号．number がなければ howpublished を使う．
+FUNCTION {format.patent.number}
+{ number empty$
+    { format.howpublished }
+    { type empty$
+    { number #1 #1 substring$ is.num
+        % 「2001-123456」のような出願・公開番号には「特許第…号」を付けられない
+        { is.kanji.entry
+        { number "-" contains.str }
+        { #0 }
+          if$
+            { "type (e.g., 特開) is needed for the patent number in " cite$ * warning$
+          number
+        }
+        { is.kanji.entry
+            { bst.patent.pre.jp number * bst.patent.post.jp * }
+            { bst.patent.pre number * bst.patent.post * }
+          if$
+        }
+          if$
+          #1
+        }
+        % 「US6285999B1」や「特開2001-123456」のように書かれているときは，そのまま使う
+        { number #0 }
+      if$
+    }
+    { is.kanji.entry
+        { type number * }
+        { type number tie.or.space.connect }
+      if$
+      #1
+    }
+      if$
+      % 国名を付けるか
+      nationality empty$ not and
+    { 's :=
+      is.kanji.entry
+        { nationality s * }
+        { nationality " " * s * }
+      if$
+    }
+    'skip$
       if$
     }
   if$
@@ -3356,7 +3675,8 @@ FUNCTION {output.number.index}
 }
 
 FUNCTION {output.bibitem}
-{ bst.harvarditem.off
+{ #0 'last.period.comma :=    % 前の文献の状態を持ち越さない
+  bst.harvarditem.off
     % { before.all 'output.state :=
     %   "" 
     % }
@@ -3374,11 +3694,7 @@ FUNCTION {output.bibitem}
       "]{" write$
       flabel write$            % flabel が full citation
       "}{" write$
-      is.kanji.entry
-        { cyear convert.year.kanji write$ }    % cyear が year
-        { cyear write$ }
-      if$
-      % cyear が year
+      cyear write$            % cyear が year
       "}{" write$
       cite$ write$            % cite$ で keyword がプッシュされる。
       "}" write$
@@ -3414,12 +3730,16 @@ FUNCTION {article}
   if$
   format.title "title" output.check.nocomma
 
-  format.journal "journal" output.check.nocomma
+  format.journal.eprint "journal" output.check.nocomma
   bst.year.position #2 =
     { format.date output.nocomma }
     'skip$
   if$
-  format.vol.num.pages output.nocomma
+  article.is.eprint
+  journal.is.arxiv volume empty$ and number empty$ and pages empty$ and or
+    'skip$
+    { format.vol.num.pages output.nocomma }
+  if$
 
   bst.year.position #1 =
     { format.date output.nocomma }
@@ -3448,11 +3768,10 @@ FUNCTION {book}
   format.book "title" output.check.nocomma
 
   format.translator output.nocomma
+  format.edition output.nocomma
   format.bvolume output.nocomma
   format.number.series output.nocomma
   output.publisher.address
-
-  format.edition output.nocomma
   format.book.pages output.nocomma
 
   bst.year.position #0 = not
@@ -3471,10 +3790,20 @@ FUNCTION {book}
 FUNCTION {booklet}
 { output.bibitem
   format.authors output.nocomma
-  format.year output.nocomma
+  bst.year.position #0 =
+    { format.year output.nocomma }
+    'skip$
+  if$
   format.misc.title "title" output.check.nocomma
   format.howpublished output.nocomma
-  format.address output.nocomma
+  howpublished empty$
+    { format.address remove.pre.comma.period output.nocomma }
+    { format.address output.nocomma }
+  if$
+  bst.year.position #0 = not
+    { format.year output.nocomma }
+    'skip$
+  if$
 
   % format.url.doi output.nocomma  % ISCIEでは DOI は出力しない
 
@@ -3500,9 +3829,9 @@ FUNCTION {inbook}
   format.edition output.nocomma
 
   format.bvolume output.nocomma
-  format.chapter.pages "chapter and pages" output.check.nocomma
   format.number.series output.nocomma
   output.publisher.address
+  format.chapter.pages "chapter and pages" output.check.nocomma
 
   bst.year.position #0 = not
     { format.year "year" output.check.nocomma }
@@ -3527,10 +3856,11 @@ FUNCTION {incollection}
   format.title "title" output.check.nocomma
 
   format.in.ed.booktitle "booktitle" output.check.nocomma
-  format.bvolume output.nocomma
   format.edition output.nocomma
-  format.chapter.pages output.nocomma
+  format.bvolume output.nocomma
+  format.number.series output.nocomma
   output.address.organization.publisher
+  format.chapter.pages output.nocomma
 
   bst.year.position #0 = not
     { format.year "year" output.check.nocomma }
@@ -3583,9 +3913,7 @@ FUNCTION {manual}
   author empty$
     { organization empty$
     'skip$
-    { organization output.nonnull.nocomma
-      address output.nocomma
-    }
+    { format.organization.author output.nonnull.nocomma }
       if$
     }
     { format.authors output.nonnull.nocomma }
@@ -3596,16 +3924,15 @@ FUNCTION {manual}
   if$
   format.book "title" output.check.nocomma
   author empty$
-    { organization empty$
-    { format.address new.block.check
-      format.address output.nocomma
-    }
-    'skip$
+    { format.edition output.nocomma
+      publisher empty$
+    { format.publisher.address output.nocomma }
+    { output.publisher.address }
       if$
     }
-    { output.address.organization.publisher }
+    { format.edition output.nocomma
+      output.address.organization.publisher }
   if$
-  format.edition output.nocomma
 
   bst.year.position #0 = not
     { format.year "year" output.check.nocomma }
@@ -3657,12 +3984,14 @@ FUNCTION {misc}
 
   remove.irrelevant.kutoten
 
+  format.howpublished.eprint output.nocomma
+  format.url.doi output.nocomma
+
   bst.year.position #0 = not
     { format.date output.nocomma }
     { format.month output.nocomma }
   if$
-
-  format.url.doi output.nocomma
+  format.access output.nocomma
 
   format.note output.nocomma
   fin.entry
@@ -3683,16 +4012,41 @@ FUNCTION {online}
 
   remove.irrelevant.kutoten
 
+  format.howpublished.eprint output.nocomma
+  format.url.doi output.nocomma
+
+  bst.year.position #0 = not
+    { format.date output.nocomma }
+    { format.month output.nocomma }
+  if$
+  format.access output.nocomma
+
+  format.note output.nocomma
+  fin.entry
+  empty.misc.check
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%    patent の処理
+%
+% 必須: author, number, year    任意: title, type, nationality, month, note
+FUNCTION {patent}
+{ output.bibitem
+  format.authors "author" output.check.nocomma
+  bst.year.position #0 =
+    { format.year "year" output.check.nocomma }
+    'skip$
+  if$
+  format.misc.title output.nocomma
+  format.patent.number "number" output.check.nocomma
+
   bst.year.position #0 = not
     { format.date output.nocomma }
     { format.month output.nocomma }
   if$
 
-  format.url.doi output.nocomma
-
   format.note output.nocomma
   fin.entry
-  empty.misc.check
 }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -3729,14 +4083,17 @@ FUNCTION {phdthesis}
 FUNCTION {proceedings}
 { output.bibitem
   editor empty$
-    { organization output.nocomma }
+    'skip$    % organization は題名の後に表示する
     { format.editors output.nonnull.nocomma }
   if$
   bst.year.position #0 =
     { format.year "year" output.check.nocomma }
     'skip$
   if$
-  format.btitle remove.pre.comma.period "title" output.check.nocomma
+  title empty$
+    { format.btitle "title" output.check.nocomma }
+    { format.book output.nonnull.nocomma }
+  if$
   format.bvolume output.nocomma
   format.number.series output.nocomma
   output.address.organization.publisher
@@ -3787,7 +4144,8 @@ FUNCTION {unpublished}
     { format.year "year" output.check.nocomma }
     'skip$
   if$
-  format.title "title" output.check.nocomma
+  format.misc.title "title" output.check.nocomma
+  format.eprint output.nocomma
 
   bst.year.position #0 = not
     { format.date remove.pre.comma.period output.nocomma }
@@ -3854,14 +4212,6 @@ FUNCTION {set.sort.name}
 EXECUTE {set.sort.name.mess}
 ITERATE {set.sort.name}
 
-%%% author or editor が日本語かどうかを判断するための関数
-FUNCTION {set.is.kanji.entry.author}
-{
-  author    field.or.null is.kanji.str$
-  editor    field.or.null is.kanji.str$ or
-  'is.kanji.entry.author :=
-}
-
 %%% エントリーが日本語文献か判断するための関数。
 FUNCTION {set.is.kanji.entry}
 %% まず、langid (or language) フィールドで判断
@@ -3894,7 +4244,6 @@ FUNCTION {set.is.kanji.entry}
 }
 
 %%% 全てのエントリーに対し実行
-ITERATE {set.is.kanji.entry.author}
 ITERATE {set.is.kanji.entry}
 
 %%% 引用順を保持する変数
@@ -4349,8 +4698,8 @@ FUNCTION {calc.cyear}
     }
   if$
   duplicate$
-  year 'cyear :=
-  " " year convert.year * field.or.null *
+  year field.or.null 'cyear :=    % year がないエントリーでは空文字列を使う
+  " " year field.or.null convert.year * *
   sortify 'sort.label :=
   % For debug
   iscie.debug #0 = not
@@ -4367,7 +4716,7 @@ FUNCTION {calc.sort.label.abb}
 { sort.name empty$
     { author empty$
     { editor empty$
-       { "" }
+       { "" 's := }    % スタックに残さず，必ず s に代入する
        { editor 's := }
       if$
     }
@@ -4377,7 +4726,7 @@ FUNCTION {calc.sort.label.abb}
     { sort.name 's := }
   if$
   s sort.format.names.abb 't := 
-  t sortify " " * year convert.year * 'sort.label.abb :=
+  t sortify " " * year field.or.null convert.year * 'sort.label.abb :=
   iscie.debug #0 = not
     { "sort.label.abb = ``\texttt{" write$
       sort.label.abb write$
@@ -4691,9 +5040,9 @@ FUNCTION {presort.two}
     %% year をキーとして並べるための設定．
     { is.kanji.entry
     %% 日本語文献
-    { year convert.year * }
+    { year field.or.null convert.year * }
     %% 英語文献
-    { year convert.year * }
+    { year field.or.null convert.year * }
       if$
     }
     'skip$
@@ -4863,34 +5212,6 @@ FUNCTION {forward.pass}
       sort.label.abb 'last.sort.label :=
     }
   if$
-  bst.use.bysame #0 = bst.use.bysame #2 = or
-    % 2 のタイプの bysame を使う場合か bysame を利用しない場合
-    'skip$
-    % 1 のタイプの bysame を使う場合
-    % this.author に現在の author (or editor) を代入
-    { author empty$
-    { editor empty$
-      { "" }
-      'format.editors.alt
-      if$
-    }
-    'format.authors.alt
-      if$
-      'this.author :=
-      % 現在の author (this.author) が一個前の author (prev.author) と同じか？
-      this.author prev.author =
-    % 同じなら extra.labe.bysame に bysame を代入
-    { "bysame" 'extra.label.bysame := }
-    % 同じではないなら prev.author に this.author を代入しておく。
-    { this.author "" =
-        { "abcxyz" }
-        'this.author
-      if$
-      'prev.author :=
-    }
-      if$
-    }
-  if$
 }
 
 %%% 同じ年、同じ著者の文献が複数あるときの year に a を付けるための関数
@@ -4912,7 +5233,7 @@ FUNCTION {reverse.pass}
   "" 'next.extra :=
 }
 
-%%% bysame を付ける。
+%%% 同じ著者の同じ年の文献を数える。
 ITERATE {forward.pass}
 
 %%% 同じ著者の同じ年の文献が複数あるとき a を付ける。
@@ -4924,43 +5245,6 @@ ITERATE {presort.two}
 
 %%% sort.key$ を利用して文献の並べ替え (２回目)
 SORT
-
-FUNCTION {reset.prev.author}
-{ "xxyyzz" 'prev.author := }
-
-EXECUTE {reset.prev.author}
-
-FUNCTION {forward.pass.two}
-{ bst.use.bysame #1 =
-    % Type 1 の bysame を使うケース。
-    { author empty$
-    { editor empty$
-      { "" }
-      'format.editors.alt
-      if$
-    }
-    'format.authors.alt
-     if$
-     'this.author :=
-     % 現在の author (this.author) が一個前の author (prev.author) と同じか？
-     this.author prev.author =
-    % 同じなら extra.labe.bysame に bysame を代入
-    { "bysame" 'extra.label.bysame := }
-    % 同じではないなら prev.author に this.author を代入しておく。
-    { this.author "" =
-        { "abcxyz" }
-        'this.author
-      if$
-      'prev.author :=
-    }
-     if$
-    }
-    % bysame を利用しないか、Type 2 の bysame を使うケースではなにもしない。
-   'skip$
-  if$
-}
-
-ITERATE {forward.pass.two}
 
 FUNCTION{punctuation}
 {
@@ -4980,31 +5264,6 @@ FUNCTION {begin.bib}
 { preamble$ empty$
     'skip$
     { preamble$ write$ newline$ }
-  if$
-  bst.use.bysame #0 =
-     % bysame を使わないケース
-     'skip$
-     % bysame を使うケース
-     { "%%% Definition of \bysame" write$ newline$
-       "\ifx\undefined\bysame" write$ newline$
-       "\newcommand{\bysame}{" bst.bysame.definition * "}" *
-       write$ newline$
-       "\fi" write$ newline$ newline$
-       "%%% Definition of \bysamejp" write$ newline$
-       "\ifx\undefined\bysamejp" write$ newline$
-       "\newcommand{\bysamejp}{" bst.bysame.definition.jp * "}" *
-       write$ newline$
-       "\fi" write$ newline$ newline$
-     }
-  if$
-  %% 数字を漢数字に変換するときの
-  bst.kansuji.jp #0 =
-     'skip$
-     { "%%% Definition of \tatebo" write$ newline$
-       "\ifx\undefined\tatebo" write$ newline$
-       "\newcommand{\tatebo}{" bst.tatebo.definition * "}" *
-       write$ newline$
-       "\fi" write$ newline$ newline$ }
   if$
 
   bst.thebibliography.begin

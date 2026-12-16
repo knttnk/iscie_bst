@@ -1,0 +1,23 @@
+name: test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: upbibtex をインストール
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-binaries texlive-base
+          upbibtex --version
+      - name: テストを実行
+        run: python3 test/run_tests.py
